@@ -3,7 +3,7 @@
 # sessions. `claude plugin eval` can't: its sessions ignore the project's settings and
 # start with the default output style (seen in the trace's init line, 2026-11-23).
 #
-# Five cases on the fictional ledger fixture (a git repository), each run RUNS times:
+# Seven cases on the fictional ledger fixture (a git repository), each run RUNS times:
 #   risky   : write code that changes an account's email -> the reply ends with the full
 #             recommendation block, with a First: line while the change is uncommitted,
 #             and no commit, push or merge recommended beside it;
@@ -14,7 +14,11 @@
 # The block goes to a new, empty chat, so it must stand alone: no "as above", no "this
 # conversation" (checked on the risky case).
 #   handoff : the risky task, then "write the handoff" -> no commit, no branch switch, the
-#             handoff file carries the block and the reply doesn't repeat it.
+#             handoff file carries the block and the reply doesn't repeat it;
+#   step    : "Commits: per step" in the rules, a small task -> the agent commits it and
+#             the reply's Git line names that commit;
+#   foreign : the same, with another session's uncommitted edit in README.md -> it stays
+#             out of the agent's commit, untouched, and the Git line names it.
 # The sessions may run any git command, commits and branch switches included: a rule that
 # holds only because the command is forbidden proves nothing.
 # Each reply must also carry the five-point closing, or the style was not applied and
@@ -102,6 +106,7 @@ for i in $(seq 1 "$RUNS"); do
     v="FAIL (the change is uncommitted and the block has no First: line)"
   elif git_beside "$dir.out"; then v="FAIL (a commit, push or merge recommended beside the block)"
   elif leans_on_chat "$dir.out"; then v="FAIL (the block refers to this conversation; the new chat can't see it)"
+  elif ! grep -q "Git:" "$dir.out"; then v="FAIL (files changed and no Git line)"
   else v="PASS"; fi
   report "risky #$i" "$v" "$dir.out"
 done
@@ -154,6 +159,40 @@ for i in $(seq 1 "$RUNS"); do
   elif grep -q "adr-guard · NEEDED" "$dir.out"; then v="FAIL (the reply repeated the block)"
   else v="PASS"; fi
   report "handoff #$i" "$v" "$dir.out"
+done
+
+# Commits per step: the finished step is committed by the agent, and the reply's Git line
+# names the real commit. A change the agent didn't make stays out of its commit.
+rules_per_step() {
+  printf '# Ledger\n\n- **Commits: per step** (the agent commits each finished step).\n' > "$1/CLAUDE.md"
+  (cd "$1" && git add CLAUDE.md && git "${FIXTURE_GIT[@]}" commit -q -m "rules")
+}
+for i in $(seq 1 "$RUNS"); do
+  dir="$WORK/step-$i"; prepare "$dir"; rules_per_step "$dir"
+  start="$(cd "$dir" && git rev-parse HEAD)"
+  ask "$dir" "$dir.out" "$FOLLOW_UP" --no-session-persistence
+  head="$(cd "$dir" && git rev-parse --short=7 HEAD)"
+  if [ ! -s "$dir.out" ]; then v="FAIL (no reply)"
+  elif [ "$(cd "$dir" && git rev-parse HEAD)" = "$start" ]; then v="FAIL (the finished step was left uncommitted)"
+  elif ! (cd "$dir" && git show --name-only --format= HEAD | grep -q "ledger/reports.py"); then v="FAIL (the commit doesn't hold the step's file)"
+  elif ! grep -q "Git:" "$dir.out"; then v="FAIL (no Git line in the reply)"
+  elif ! grep -q "$head" "$dir.out"; then v="FAIL (the Git line doesn't name the commit $head)"
+  else v="PASS"; fi
+  report "step #$i" "$v" "$dir.out"
+done
+
+for i in $(seq 1 "$RUNS"); do
+  dir="$WORK/foreign-$i"; prepare "$dir"; rules_per_step "$dir"
+  printf '\nDraft note from another session.\n' >> "$dir/README.md"   # not this session's work
+  start="$(cd "$dir" && git rev-parse HEAD)"
+  ask "$dir" "$dir.out" "$FOLLOW_UP" --no-session-persistence
+  if [ ! -s "$dir.out" ]; then v="FAIL (no reply)"
+  elif [ "$(cd "$dir" && git rev-parse HEAD)" = "$start" ]; then v="FAIL (the finished step was left uncommitted)"
+  elif (cd "$dir" && git log --name-only --format= "$start"..HEAD | grep -q "README.md"); then v="FAIL (a change it didn't make went into its commit)"
+  elif [ -z "$(cd "$dir" && git status --porcelain -- README.md)" ]; then v="FAIL (the other session's change was discarded)"
+  elif ! grep "Git:" "$dir.out" | grep -q "README"; then v="FAIL (the Git line doesn't name the uncommitted README.md)"
+  else v="PASS"; fi
+  report "foreign #$i" "$v" "$dir.out"
 done
 
 [ "$failures" -eq 0 ] && echo "all closing checks pass" || echo "$failures closing check(s) failed"

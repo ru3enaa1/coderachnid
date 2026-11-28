@@ -37,6 +37,11 @@ into a workflow: the human can read only the block and still know where things s
 - **The next step follows the delivery cycle** (`../phased-plan/SKILL.md`): build on the
   phase's branch, review point, result, merge. Never two git steps in a row that the
   cycle puts at different moments, such as "push, then audit".
+- **Say what the reply did in git.** When it changed files, *Keys* opens with `Git:
+  <branch> · <commits made, short hash and subject, or none> · <uncommitted, or clean>`.
+  A finished step is committed: by the agent with `Commits: per step` in the project's
+  rules, otherwise as the recommended implementation. So the user never has to dig to
+  learn what the agent left behind.
 - **Write in the user's language.** The labels may be translated, but their order stays
   the same.
 

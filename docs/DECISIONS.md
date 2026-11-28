@@ -237,3 +237,12 @@ written down yet, and for evidence against the ADR. How often it runs is a choic
 risk and cost, made once per project with the review cadence, not inferred from how many
 lessons have accumulated. The loop that does help runs the other way: a general finding
 of an audit becomes a lesson (`pitfall-log`), so the next phase doesn't repeat it.
+
+Update (2026-11-28, v0.10.1): the cycle said "one commit per step", but Claude Code
+commits only when asked, so in one project a step done and verified ("897 tests, check
+exits 0") sat uncommitted under the next step's files, and the next session couldn't
+tell whose work was whose. Now a `Commits: per step` line in the project's rules lets
+the agent commit each finished step itself, local only (push, merge and history rewrites
+still wait for the owner); without it, that commit is the closing's one next step. Every
+reply that changed files opens *Keys* with a Git line, and a new session reads
+`git status` before anything else and keeps changes it didn't make out of its commits.

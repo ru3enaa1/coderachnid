@@ -122,6 +122,11 @@ project already confirmed (a trimmed runtime against the full one, byte for byte
 - **Native dialogs go behind a port.** File pickers and the file explorer are reached
   through an interface with a primary test double, or a test pops a window on the
   developer's screen.
+- **A guard piped into another command gates nothing.** `guard | tail -1 && git commit
+  && git push` committed and pushed with the privacy guard failing: a pipeline's exit
+  code is its last command's, and `tail` succeeded. Run a guard on its own before `&&`,
+  or with `set -o pipefail`. Check: plant the forbidden term and see the chain stop.
+  Confirmed 2026-11-28, on a release.
 - **A wildcard pathspec in git crosses `/`, and a check that reads nothing passes.**
   `git grep … -- 'database/*.ts'` also read the test subfolder, and `'apps/*/src'`
   matched no file at all. Without `:(glob)` git matches the whole path with `fnmatch`.

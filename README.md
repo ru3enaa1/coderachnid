@@ -164,7 +164,9 @@ standard `adr-guard result` block; paste it back where you were working and that
 picks up the thread from the report. Every phase follows one delivery cycle (branch,
 commits, review point, fixes, merge), and a `Review cadence:` line in your rules file sets
 how often to audit: strict by default (per ADR, re-auditing critical fixes), per ADR,
-per phase for a demo, or off. Each audit runs in its own new chat.
+per phase for a demo, or off. Each audit runs in its own new chat. With `Commits: per
+step`, each finished step is committed by the agent, and every reply says what it did in
+git.
 
 ### The five-point closing
 

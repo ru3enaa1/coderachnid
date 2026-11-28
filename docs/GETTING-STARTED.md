@@ -246,6 +246,11 @@ or a feature that handles money, identity or personal data.
   step → the phase complete and committed → the review point → the result, with its
   fixes, on the same branch → merge into `main` with your yes, then push. A handoff
   records where in that cycle the work is, and never commits to "leave things tidy".
+- **Commits you can follow.** Add `Commits: per step` to your rules file and the agent
+  commits each finished step on the phase's branch by itself (never a push or a merge).
+  Every reply that changed files starts its *Keys* with a line such as
+  `Git: feat/f2-transfers · a1b2c3d fix: reject same-account transfers · clean`, so you
+  always know what it left behind.
 - **Before the code:** `/coderachnid:adr-guard plan "<the task>"` writes the ADR with
   numbered decision clauses, an objective check for each one, a scope fence (what may
   change, what must not), the damage to watch and the rollback, plus a baseline of the
