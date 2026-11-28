@@ -75,7 +75,7 @@ After an audit:
 
 ```text
 adr-guard result
-Mode: audit · ADR-0007 · base 3f2a91c → head 8d04e7b · 2026-11-26
+Mode: audit · ADR-0007 · branch feat/f3-refunds · base 3f2a91c → head 8d04e7b · 2026-11-26
 Verdict: APPROVE WITH CONDITIONS
 Report: docs/reviews/ADR-0007-audit-2026-11-26.md
 Clauses: 5 MET · 0 PARTLY · 0 VIOLATED · 1 NOT VERIFIABLE
@@ -85,18 +85,18 @@ Fix first:
 2. [MAJOR] tests/test_refund.py:88 · the D4 test can't fail (it asserts the mock) → assert the stored row
 Conditions: fix 1 and 2 before delivery (implementer); confirm the 30-day limit with the client (owner)
 Not verified: D6 response time, no load tool in this session
-Next: fix 1 and 2 with a failing test first; no re-audit needed unless D2 code changes
+Next: on feat/f3-refunds, fix 1 and 2 with a failing test first; commit this report and the fixes; then merge into main with the owner's yes. No re-audit (cadence: phase).
 ```
 
 After a plan:
 
 ```text
 adr-guard result
-Mode: plan · ADR-0008 (proposed) · base 8d04e7b · 2026-11-26
+Mode: plan · ADR-0008 (proposed) · branch feat/f4-refunds · base 8d04e7b · 2026-11-26
 ADR: docs/adr/0008-refunds-through-one-service.md
 Baseline: docs/reviews/ADR-0008-baseline.md
 Clauses: 6 (4 critical) · Open questions: 2
-Next: accept the ADR or answer its open questions; implement with the clauses as the brief; then, in a new session: /coderachnid:adr-guard audit 0008 8d04e7b
+Next: answer the open questions and accept the ADR; commit it with the baseline as the branch's first commit; build the phase; at its last commit, in a new session: /coderachnid:adr-guard audit 0008 8d04e7b
 ```
 
 - **Every line is filled from the report**, after the report is written. Paths are
@@ -104,8 +104,12 @@ Next: accept the ADR or answer its open questions; implement with the clauses as
 - **"Fix first" lists blockers, then majors, at most seven**, each as `[SEVERITY]
   path:line · what is wrong → the fix`. More than seven: the first seven, then "and N more
   in the report". None: `Fix first: nothing`.
-- **"Next" is one action for the session that receives the block**, with the complete
-  re-audit command when a re-audit is needed, and "no re-audit needed" when it isn't.
+- **"Next" is the step of the delivery cycle that follows**, for the chat that receives
+  the block, on the branch the *Mode* line names, by the project's review cadence: a
+  re-audit of the fixes alone when the cadence asks for one (this head as the base,
+  complete command, in a new chat), otherwise "No re-audit" and the merge.
+- **Below the fence, one line:** paste the block into the working chat and close this
+  one.
 - **No secrets and no personal data** in the block: it travels between conversations.
 
 ## Rules for the report

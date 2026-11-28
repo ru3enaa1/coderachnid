@@ -48,59 +48,65 @@ recommend the command, nothing more.
 7. Security settings, secrets, new dependencies, infrastructure or deploy configuration.
 8. Several files written mostly by AI agents, about to be merged or delivered.
 
-**Not needed:** documentation or copy only · tests only · a refactor a passing suite shows
-unchanged · a throwaway prototype · no trigger above · a head commit that already has an
-audit in `docs/reviews/` and hasn't changed since.
+**Not needed:** docs or copy only · tests only · a refactor a passing suite shows unchanged
+· a throwaway prototype · no trigger · a head already audited in `docs/reviews/`.
+
+### Review cadence: how often
+
+Read `Review cadence:` in the project's rules file. Without it, **strict**.
+
+| Cadence | One audit per | Its review point | Re-audit the fixes after |
+|---|---|---|---|
+| *(none)*, strict | ADR | the last commit that implements it | a BLOCK, or any fix under a critical clause |
+| `adr` | ADR | the last commit that implements it | a BLOCK |
+| `phase` | phase, covering all its ADRs | the phase's last commit, before its merge | a BLOCK |
+| `off` | nothing: no block, no `plan`; asked, `NOT NEEDED · cadence off` | — | — |
+
+Strict is for an organization whose data matters; `phase` suits a demo (audited per ADR,
+one ran seven audits in three days and was switched off). Never per file or sub-step.
 
 ### When to speak, and when to stay quiet
 
-An alarm that rings at every step gets ignored, and the work turns into auditing instead
-of building. So:
-
-- **Certain or silent.** Say NEEDED only when a file, a line or the task's own words show
-  the trigger. No "you might consider": what can't be shown isn't said.
-- **Before coding** a risky task with no accepted ADR: recommend `plan`, once. If the user
-  goes on without it, don't ask again; the recommendation at the end becomes "plan, then
-  audit".
-- **While you are still building it: silent.** Steps of a task you are still carrying
-  out don't each get a recommendation.
-- **When you hand the change back** (its code is written and the reply returns it to the
-  user to test, review or commit): the full block below, once. Don't hold it until the
-  tests pass or promise it for later: a first version deferred it, and the user had to
-  come back and ask for the command. The closing already says to run the tests first.
-- **One audit per ADR or feature**, covering everything since its base. Never one per file
-  or per sub-step.
-- **Not again for later steps of the same change**, unless code under a new trigger was
-  added. Once more only when the user says the code is going out (merge, release,
-  delivery) and no result block has come back: the block again, with its scope
-  refreshed. If the user declined it, one line instead of the block.
-- **Asked directly, always answer**: the block, or `adr-guard · NOT NEEDED · <reason>` in
-  one line. Unasked and not needed: nothing.
-- About to clear the conversation with an audit pending? Put the block in the handoff's
-  next step.
+- **Certain or silent.** NEEDED only when a file, a line or the task's own words show the
+  trigger. No "you might consider".
+- **Before coding** a risky phase with no accepted ADR: recommend `plan`, once.
+- **Until the review point: silent.** Sub-steps don't get a recommendation.
+- **At the review point** (its last step handed back): the block, once, without waiting
+  for the tests (the closing already says to run them first).
+- **Not again for the same scope**, unless code under a new trigger was added. Once more
+  only when the user says the code is going out and no result came back. Declined: one
+  line at that moment instead of the block.
+- **Asked directly, always answer**: the block, or `adr-guard · NOT NEEDED · <reason>`.
+- **A handoff with an audit pending** carries the block in its next step; the reply that
+  writes the handoff doesn't repeat it.
 
 ### The recommendation block
 
 ```text
 adr-guard · NEEDED · audit
 Why: <each trigger, with the file and line, or the task's words, that show it>
-Scope: ADR-<id> · <base commit>..<head commit> · <n> files
-Run in a new session: /coderachnid:adr-guard audit <id> <base commit>
+Scope: ADR-<id>[, ADR-<id>…] · <base commit>..<head commit> · <n> files
+First: <only with uncommitted changes in scope: commit them on <branch>, no push>
+Run in a new session: /coderachnid:adr-guard audit <id>[,<id>…] <base commit>
 Bring back: the "adr-guard result" block that session prints at the end
 ```
 
-- **The first line says which:** `audit` (the code exists and an accepted ADR covers it),
-  `plan` (no ADR, code not written) or `plan, then audit` (code written, no ADR: the plan
-  writes a retroactive one). For the last, number both commands under *Run*.
-- **The command is complete.** Ids and commits come from what was read (the base is the
-  commit before this work: the baseline file, or `git merge-base` with the main branch),
-  never a placeholder. A value that can't be read (no git yet, no shell) doesn't cancel
-  the block: write what is known and, in its place, the one step that produces it.
-- **The new session knows nothing of this conversation.** For `plan`, the quoted task
-  carries the acceptance criteria and the paths involved. For `audit`, an optional last
-  quoted note says what to look at hardest; it never narrows what the audit covers.
-- **Keys stay in English, exactly as above:** the blocks are the protocol between two
-  sessions. Values are written in the user's language.
+- **The first line says which:** `audit`, `plan` (no ADR, code not written) or `plan,
+  then audit` (code written, no ADR: a retroactive one). For the last, number both
+  commands under *Run*.
+- **The scope ends at a commit.** An audit of a tree that keeps changing proves nothing
+  about what gets merged. Uncommitted changes in scope go in *First:*; without them, no
+  *First:* line.
+- **The block is the whole recommended next step.** No commit, push or merge beside it:
+  what must come first is *First:*, and the merge comes after the result.
+- **It is pasted into a new, empty chat** that runs only that command, prints the result
+  and is closed. So it stands alone: no "as above" or "this conversation", no secret or
+  personal data; ids, commits, paths and the quoted task carry everything.
+- **The command is complete:** real ids and commits (the base is the baseline file's, or
+  `git merge-base` with `main`), never a placeholder; a value that can't be read is
+  replaced by the one step that produces it. For `plan`, the quoted task carries the
+  acceptance criteria and paths; for `audit`, an optional quoted note says where to look
+  hardest. **Keys stay in English as above**; values in the user's language.
 
 ## The result came back
 
@@ -109,42 +115,36 @@ it here, and the thread continues:
 
 1. **Open the report it names.** The block is the summary; the report is the evidence. No
    report at that path: say so and stop.
-2. **Act on the verdict.** APPROVE: nothing to fix, say the change is cleared. APPROVE
-   WITH CONDITIONS: do the conditions that are yours, list the human's. INCONCLUSIVE: run
-   what the report lists as not verified, or ask the user to, and report the outcome.
-   BLOCK: fix blockers first, then majors, in the report's order, each with a failing test
-   before the fix, inside the ADR's scope fence.
+2. **Act on the verdict, on the same branch.** APPROVE: nothing to fix. APPROVE WITH
+   CONDITIONS: do the conditions that are yours, list the human's. INCONCLUSIVE: run what
+   the report lists as not verified, or ask the user to. BLOCK: blockers first, then
+   majors, in the report's order. Each fix starts with a failing test and stays inside
+   the scope fence; never a new branch, never an amend.
 3. **Never edit the ADR or the report to make a finding go away.** Disagree with a
    finding? Show the user the evidence; they decide, and an amendment goes through `plan`.
-4. **Re-audit only when it matters:** after fixing a blocker, or changing code under a
-   critical clause, give the block again with the same base. Minor fixes need none.
+4. **Commit the report with the fixes** on that branch (`docs: audit of ADR-<id>,
+   <verdict>`, then one `fix:` per finding); a general finding also goes to `pitfall-log`.
+5. **Re-audit as the cadence says** (table above), of the fixes alone: the block with the
+   audited head as base, for yet another new chat. Otherwise each condition is closed by
+   its test, and the next step is the merge, with the owner's yes.
 
-## What the modes produce
+## What the modes produce, and their rules
 
-- **plan:** `docs/adr/NNNN-<title>.md` (*proposed*, with decision clauses, a check per
-  clause, a scope fence, rollback) and a baseline in `docs/reviews/`.
-- **audit:** `docs/reviews/ADR-NNNN-audit-<date>.md` and a verdict: APPROVE, APPROVE WITH
-  CONDITIONS, INCONCLUSIVE (a critical check could not run) or BLOCK.
-- **Both end with the `adr-guard result` block**, ready to paste into the session that
-  asked. In an organization's repository, ask before committing `docs/reviews/`.
+- **plan:** `docs/adr/NNNN-<title>.md` (*proposed*: clauses, a check each, a scope fence,
+  rollback) and a baseline in `docs/reviews/`. **audit:** `docs/reviews/ADR-NNNN-audit-
+  <date>.md` and a verdict: APPROVE, APPROVE WITH CONDITIONS, INCONCLUSIVE (a critical
+  check could not run) or BLOCK. Both end with the `adr-guard result` block, and neither
+  changes git state: no commit, switch, stash or push.
+- **Evidence or it didn't happen:** every claim, a pass included, names a file and line,
+  a command with its exit code, or a test. **The ADR is the contract:** a deviation is a
+  proposed amendment for the human, never accepted silently.
+- **Nothing leaves the machine** unless the user asks. **Say what it can't do:** a review
+  can't prove bugs are absent (Dijkstra, 1970) nor replace the organization's sign-off.
 
-## Rules for both modes
+> **Measured on a fictional service** (2026-11-28): triage 6/6, audits 8/8 closing their
+> chat, BLOCK fixed 2/2, conditions re-audited under strict and not under `phase` 2/2
+> each; real sessions: block alone, standalone, once, silent under `off`, kept by the
+> handoff, 2/2 each. From Nygard (2011), Ford, Parsons and Kua (2017), field rules.
 
-- **Evidence or it didn't happen.** Every claim, a pass included, names a file and line,
-  a command with its exit code, or a test.
-- **The ADR is the contract.** A deviation becomes a proposed amendment for the human to
-  decide; it is never accepted silently.
-- **Nothing leaves the machine.** No code to external services; nothing posted to a pull
-  request, ticket or chat unless the user asks.
-- **Say what it can't do.** A review raises confidence but can't prove bugs are absent
-  (Dijkstra, 1970). It doesn't replace the organization's own review or sign-off.
-
-> **Measured on a fictional service** (2026-11-26): triage with the complete block 4 of
-> 4, quiet 2 of 2; the block given once and never repeated, 6 of 6 real sessions; audits
-> found every planted defect and ended with the result block, 8 of 8; a pasted result
-> acted on from its report, 2 of 2. From published practice (Nygard 2011; Ford, Parsons
-> and Kua 2017) and field rules. Record what fails on real deliveries in `pitfall-log`.
-
-References: `references/plan.md` (plan mode, ADR format, baseline) ·
-`references/audit.md` (audit mode, verdict rules) · `references/audit-lenses.md` (the six
-lenses) · `references/review-report.md` (report, severities, the result block).
+References: `references/plan.md` · `references/audit.md` (verdict rules) ·
+`references/audit-lenses.md` · `references/review-report.md` (report, result block).

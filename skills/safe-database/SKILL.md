@@ -88,3 +88,5 @@ four steps, in order, with no skipping.
 
 - `references/sqlite.md`: per-connection pragmas, STRICT, WAL, viewers.
 - `references/mysql.md`: snapshots, locking, CHECK errors, generated columns, ORM flush order.
+- `references/postgresql.md`: storage, roles, `SECURITY DEFINER`, values validation lets
+  through, ordering, the Node driver, ORMs and migration tools that hide errors, dumps.

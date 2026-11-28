@@ -196,3 +196,44 @@ result block makes the working session open the report and act on the verdict. A
 because an alarm that rings at every step gets ignored, the triage has rules for
 silence: it speaks only with a trigger shown by a file or a line, once, when the change
 is complete, and never again in the conversation unless new risky code was added.
+
+## D-017 · One delivery cycle, and a review cadence per project (2026-11-28)
+
+**Context.** In the first project that used `adr-guard` through a whole delivery, its
+closings put the audit at a different moment of the git flow each time: before the
+commit, before the push, after the push. Some closings recommended "commit and push" and
+an audit in the same breath; audits ran on "the committed range plus uncommitted files",
+a scope that kept moving; and the rule "re-audit after any fix under a critical clause"
+made one ADR go through two audits, both APPROVE WITH CONDITIONS, with a third
+recommended. Audited per ADR, seven audits ran in three days, and the owner turned them
+off for that project: it was a demo, and they slowed it down more than they protected it.
+
+**Decision.**
+
+- **One cycle** for every phase, owned by `phased-plan` and followed by `adr-guard`,
+  `response-closing`, the output style and `handoff`. Open a branch → one commit per step
+  → the phase complete and committed → one review point → the result and its fixes on the
+  same branch → merge, then push. Pushing the branch is the owner's call at any time and
+  is never a step of the review.
+- **The review point is set by the cadence** (below), and the recommendation block is the
+  closing's whole next step; what must happen first goes in its `First:` line, and the
+  merge comes after the result.
+- **Each audit or plan runs in a new, empty chat used only for it.** The block is written
+  to stand alone there; that chat ends with its result block and a line to close it, and
+  a re-audit opens another one.
+- **The audit session never changes git state**; the working session commits the report
+  with its fixes. A handoff never commits either: it records where in the cycle the work
+  is.
+- **`Review cadence:` in the project rules file.** None means **strict**, the default: one
+  audit per ADR and a re-audit of any fix under a critical clause, for an organization
+  whose data matters (the maintainer asked for that rigor to stay the default). `adr`:
+  one per ADR, re-audit only after a BLOCK. `phase`: one per phase covering its ADRs,
+  re-audit only after a BLOCK, for a demo. `off`: none. A project chooses speed openly
+  instead of switching the skill off in prose.
+
+**Why not let field lessons silence the sixth sense?** Lessons prevent known errors while
+the code is written, so audits find less, but the audit exists for what nobody has
+written down yet, and for evidence against the ADR. How often it runs is a choice about
+risk and cost, made once per project with the review cadence, not inferred from how many
+lessons have accumulated. The loop that does help runs the other way: a general finding
+of an audit becomes a lesson (`pitfall-log`), so the next phase doesn't repeat it.

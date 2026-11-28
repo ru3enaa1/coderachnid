@@ -27,12 +27,16 @@ into a workflow: the human can read only the block and still know where things s
   watch-out and recommend an option.
 - **Recommendations not applied in this step go to the plan's living table** (see
   `phased-plan`), so they survive the session instead of scrolling away.
-- **A change that needs a deep review says so, once.** When a change that touched
+- **A change that needs a deep review says so, once.** At the review point the project's
+  cadence sets (each ADR's last commit by default, or the phase's), when the work touched
   authentication, money, personal data, a schema, a contract other systems use, security
-  settings, or code going to an organization or a client is complete, and no audit of it
-  is recorded, the recommended implementation is the `adr-guard` recommendation block:
-  why, scope, the complete command for a new session, and what to bring back (format and
-  the rules for staying quiet: `../adr-guard/SKILL.md`). Otherwise, nothing about it.
+  settings, or code going to someone else, and no audit is recorded, the recommended
+  implementation is the `adr-guard` block and nothing else: no commit, push or merge
+  beside it. It goes to a new chat used only for that audit, so it stands alone (format,
+  cadence and quiet rules: `../adr-guard/SKILL.md`). Otherwise, nothing about it.
+- **The next step follows the delivery cycle** (`../phased-plan/SKILL.md`): build on the
+  phase's branch, review point, result, merge. Never two git steps in a row that the
+  cycle puts at different moments, such as "push, then audit".
 - **Write in the user's language.** The labels may be translated, but their order stays
   the same.
 

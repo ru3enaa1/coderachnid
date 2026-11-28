@@ -122,5 +122,26 @@ project already confirmed (a trimmed runtime against the full one, byte for byte
 - **Native dialogs go behind a port.** File pickers and the file explorer are reached
   through an interface with a primary test double, or a test pops a window on the
   developer's screen.
+- **A wildcard pathspec in git crosses `/`, and a check that reads nothing passes.**
+  `git grep … -- 'database/*.ts'` also read the test subfolder, and `'apps/*/src'`
+  matched no file at all. Without `:(glob)` git matches the whole path with `fnmatch`.
+  Write wildcard paths in checks as `':(glob)apps/*/src/**'`, and check the count:
+  `git ls-files ':(glob)…' | wc -l` is not 0.
+- **An option with an optional value swallows the next argument.** `vitest run --update
+  x` ran every file: `x` became the option's value. Put the filter first and give the
+  value explicitly (`--update=all`). Check: the run reports one test file.
+- **A command-line flag may not reach every project of a workspace.** A hook timeout
+  passed on the command line never reached the sub-projects, so the runs "measured" with
+  it used the default. Before measuring with a flag, prove it takes effect: a case it
+  should break must break.
+- **The full suite with coverage is slower than any test alone.** Tests that start a
+  process, seed a database or call Docker, and hooks that build a throwaway database,
+  passed alone and timed out together; a timed-out hook skips its tests, and the next run
+  is green. Give them named time budgets in the code (not a flag), and a test that fails
+  when a hook or a process test lacks one. Check: ten full runs in a row exit 0.
+- **The file-writing tool may turn `\uXXXX` escapes into the characters.** A U+2028 left
+  literal inside a regular expression broke compilation; U+200B and U+00AD went invisible
+  in code. After writing a file with escapes, sweep it with Node for
+  `[\p{Cf}\p{Zl}\p{Zp}]`, and fix them with a script whose own text has no `\u`.
 - **Scripted terminal input: an empty line is "Enter".** Use comments, never blank
   lines, as visual separators in an answers script.

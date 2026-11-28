@@ -72,6 +72,25 @@ the problem exists, nothing more.
   user to open it and paste the text.
 - **Respect blocks.** Several large communities refuse automated readers. Do not look
   for a way around: use what is openly readable, or what the user pastes.
+
+## A search-and-scrape tool (optional)
+
+A tool that returns search results with each page's content, scrapes a page to text or
+crawls a site within limits (Firecrawl is one; it ships an MCP server) widens what can
+be opened in one session: the threads a search finds, a competitor's pricing and
+changelog pages, a forum section. *(anticipated: not yet measured in a run)*
+
+- **What it returns counts as opened**, so it can be quoted, with the page's own URL and
+  date in the sources table, not the tool's. A search result without page content is
+  still a snippet.
+- **The same blocks apply.** A site that refuses automated readers is not read through
+  the tool either; list it as "not opened".
+- **Crawl with a limit** (pages, depth) and only the sections the question needs: a
+  whole site costs credits and buries the few pages that matter.
+- **The queries leave the machine.** They carry the problem and the customer's words,
+  never the client's name, private data or unpublished plans.
+- **Optional.** Without it, web search and fetching pages one by one do the same work,
+  slower.
 - **Never invent a quote to fill a row.** "No data" with a way to measure it is a
   result; a plausible quote is a fabrication the whole report inherits.
 

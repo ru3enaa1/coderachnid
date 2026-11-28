@@ -15,6 +15,11 @@ browser window. Each control below has bitten a real project when it was missing
   becomes a session cookie. A reused token returns 403.
 - **Validate the `Host` header** against `127.0.0.1:<port>` / `localhost:<port>`.
   This blocks DNS-rebinding attacks from malicious websites.
+- **Requests the framework rejects before routing skip your hooks.** A URL with a broken
+  `%` escape, or a parameter over the length limit, got a 400 instead of 401 when sent
+  without a key, and left no log line: the framework answered from its own error handler,
+  with no request hooks. Repeat what holds for every request (the key check first, the log
+  line) in that handler. Check: a malformed URL without a key returns 401 and is logged.
 - **CSRF on every POST**, even on loopback: any website the user visits can make the
   browser send a request to localhost.
 - **Strict CSP** (`default-src 'self'`), no inline script or style. Vendor JS and fonts

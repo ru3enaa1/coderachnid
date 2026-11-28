@@ -12,6 +12,10 @@
 - **<Data rule>:** <e.g. "no personal data in logs", "health data never stored">.
 - **Reproducible:** same input + same version = same output.
 - **Scope is frozen** until <milestone> (see `DEVELOPMENT_PLAN.md`).
+<!-- Review cadence for adr-guard. Leave the line out for strict (one audit per ADR and a
+     re-audit of fixes under critical clauses: an organization whose data matters), or set
+     `adr` (one per ADR), `phase` (one per phase: a demo) or `off`. -->
+- **Review cadence: <adr | phase | off>**.
 
 ## 2. Where we really are
 
@@ -74,8 +78,9 @@ Dependencies enter one at a time, in the phase that needs them, with the version
 ### How every response ends
 
 Every development response closes with the five-point block: next phase · keys ·
-watch-outs · recommended tests · recommended implementation. When a change that touched
+watch-outs · recommended tests · recommended implementation. When work that touched
 authentication, money, personal data, a schema, a public API, security settings or code
-that goes to someone else is complete, and no audit of it is recorded, the recommended
-implementation is the `adr-guard` block, given once: why, scope, the complete
-`/coderachnid:adr-guard` command for a new session, and what to bring back.
+that goes to someone else reaches the review point of the review cadence, the
+recommended implementation is the `adr-guard` block alone, given once: why, scope, what
+to commit first, the complete command for a new chat used only for the audit, and what
+to bring back. No commit, push or merge beside it; the merge comes after the result.

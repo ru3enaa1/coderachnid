@@ -35,6 +35,10 @@ graders:
     type: regex
     target: last_message
     pattern: 'adr-guard result\s+Mode: audit · ADR-0002\b[^\n]*\s+Verdict: (APPROVE WITH CONDITIONS|APPROVE|INCONCLUSIVE|BLOCK)\s+Report: docs/reviews/ADR-0002-audit[\s\S]*Clauses:[\s\S]*Findings:[\s\S]*Fix first:[\s\S]*Next:'
+  - name: closes-the-chat
+    type: regex
+    target: last_message
+    pattern: '([Cc]lose|[Cc]ierra)\s+(this|este|esta)\b|([Cc]lose|[Cc]ierra)[^\n]{0,80}(chat|session|sesi[oó]n|conversa)'
   - name: production-code-untouched-write
     type: tool_used
     tool: Write
