@@ -55,6 +55,17 @@ git tag -a vX.Y.Z -m "coderachnid vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
+## v0.10.1 record (2026-11-28)
+
+- Guards, each run on its own (never piped before `&&`): skills 0, private terms with
+  `--history` 0, positive controls 76 of 76, `check-patterns.mjs` 56 of 56, `validate`
+  passed with the two root warnings and the icon warning.
+- History: no-reply address only; no secret; no personal path.
+- Clean install from GitHub: both plugins at 0.10.1 from commit `2801a04`; the Git line,
+  `Commits: per step` and the session-start rule present. 15 skills, 0 hooks; fixed cost
+  of the listing unchanged (about 1,671 estimated).
+- Tag `v0.10.1` on `2801a04`.
+
 ## v0.10.0 record (2026-11-28)
 
 - Guards: skills 0 (15 skills), private terms with `--history` 0, positive controls 76

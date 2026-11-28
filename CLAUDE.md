@@ -194,6 +194,8 @@ projects and generalized.
   (local only), every reply that changed files opens *Keys* with a Git line, and a new
   session reads `git status` first and keeps others' changes out of its commits. Plus the
   piped-guard trap in `test-traps`.
+- **2026-11-28 · v0.10.1 published.** Clean install verified (both plugins at 0.10.1, 15
+  skills, fixed cost unchanged); tag `v0.10.1` on `2801a04`.
 
 ## 3. Structure
 
