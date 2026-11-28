@@ -184,6 +184,10 @@ projects and generalized.
   tool in `market-research`. Fifth round of field lessons: new
   `safe-database/references/postgresql.md` and rules in four references. Measured in two
   rounds: closing 10/10 real sessions (git allowed), evals 20/20, 56 pattern controls.
+- **2026-11-28 · v0.10.0 published.** Clean install verified (both plugins at 0.10.0, 15
+  skills, fixed cost unchanged); tag `v0.10.0` on `98ddce5`. The maintainer's local
+  installs stay on 0.9.2 for now, by choice. **Next:** the cadence and the single-use
+  audit chat on a real delivery.
 
 ## 3. Structure
 

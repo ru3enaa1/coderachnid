@@ -55,6 +55,21 @@ git tag -a vX.Y.Z -m "coderachnid vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
+## v0.10.0 record (2026-11-28)
+
+- Guards: skills 0 (15 skills), private terms with `--history` 0, positive controls 76
+  of 76, `check-patterns.mjs` 56 of 56, `validate` passed with the two root warnings and
+  the plugin-directory icon warning; cross-skill links checked; no invisible characters
+  in the 42 changed files.
+- History: no-reply address only; no secret; no personal path (only the generic
+  `C:\Users\First Last` forms).
+- Clean install from GitHub: both plugins at 0.10.0 from commit `98ddce5`; the delivery
+  cycle, the review cadence, the PostgreSQL reference, the Firecrawl note and the
+  output style's single-use chat line present. 15 skills, 0 hooks; fixed cost of the
+  listing unchanged (about 1,671 estimated); the output style is 60 lines, one fewer
+  than in v0.9.2.
+- Tag `v0.10.0` on `98ddce5`.
+
 ## v0.9.2 record (2026-11-26)
 
 - Guards: skills 0 (15 skills), private terms with `--history` 0, positive controls 76
