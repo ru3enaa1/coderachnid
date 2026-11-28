@@ -188,6 +188,12 @@ projects and generalized.
   skills, fixed cost unchanged); tag `v0.10.0` on `98ddce5`. The maintainer's local
   installs stay on 0.9.2 for now, by choice. **Next:** the cadence and the single-use
   audit chat on a real delivery.
+- **2026-11-28 · v0.10.1 prepared, not committed** (branch `feat/v0.10.1-step-commits`,
+  D-017 update). A finished step had sat uncommitted under the next one in a real
+  project: `Commits: per step` in the rules lets the agent commit each finished step
+  (local only), every reply that changed files opens *Keys* with a Git line, and a new
+  session reads `git status` first and keeps others' changes out of its commits. Plus the
+  piped-guard trap in `test-traps`.
 
 ## 3. Structure
 

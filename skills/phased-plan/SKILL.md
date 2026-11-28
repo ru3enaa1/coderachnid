@@ -98,9 +98,11 @@ that kept moving.
 
 1. **Open:** a branch from `main` (`feat/f1-<name>`). A risky phase starts with
    `adr-guard plan`; the accepted ADR is the branch's first commit.
-2. **Build:** one commit per sub-step on that branch, with the checks green before each.
-   A fix of the same phase never gets its own branch, and a shared commit is never
-   amended.
+2. **Build:** each sub-step ends in its own commit on that branch once its checks are
+   green; a finished step never waits uncommitted under the next one. With `Commits: per
+   step` in the rules file the agent makes that commit without asking, local only;
+   without it, that commit is the closing's one next step. A fix of the same phase never
+   gets its own branch, and a shared commit is never amended.
 3. **Close:** the definition of done passes and the tree is clean. Pushing the branch is
    the owner's call at any moment; it is not a step of the review.
 4. **Review point**, set by the project's review cadence (`adr-guard`): each ADR's last
@@ -111,3 +113,13 @@ that kept moving.
    on the same branch. A re-audit of the fixes when the cadence asks for one.
 6. **Merge** into `main` with the owner's yes, then push and update the status line and
    "where we really are". The next phase branches from the new `main`.
+
+**Start of a session:** read `git status` before anything else. Uncommitted changes the
+handoff assigns to a step: finish that step and commit it. Changes nobody accounts for:
+name them in one line and keep them out of your commits (stage your own files by name).
+One project's step was done and verified, then sat uncommitted under the next one's
+files, and the next session could no longer tell whose work was whose. One working chat
+per folder at a time; audit and plan chats change no code and may run alongside.
+
+**Every reply that changed files says what it did in git**, in the closing's *Keys*:
+`Git: <branch> · <commits made: short hash and subject, or none> · <uncommitted, or clean>`.

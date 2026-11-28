@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com) and the projec
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-11-28
+
+Every finished step leaves a commit, and every reply says what it did in git (D-017,
+update).
+
+### Added
+
+- **`Commits: per step`** in the project rules file: the agent commits each finished,
+  green step on the phase's branch without asking, local only; push and merge still wait
+  for the owner. Without the line, that commit is the closing's one next step. The
+  template carries the line.
+- **The Git line**: when a reply changed files, the closing's *Keys* opens with
+  `Git: <branch> · <commits made> · <uncommitted, or clean>`.
+- **Start of a session** (`phased-plan`): read `git status` first, finish and commit the
+  step the handoff left open, keep changes nobody accounts for out of your commits, one
+  working chat per folder.
+- `test-traps`: a guard piped into another command gates nothing (it let a release
+  commit with private terms through, 2026-11-28).
+
 ## [0.10.0] - 2026-11-28
 
 One delivery cycle for every phase, so the closing, the audit and the handoff point at

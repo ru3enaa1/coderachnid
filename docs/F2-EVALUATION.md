@@ -294,6 +294,23 @@ What the runs found:
 - **Cost:** about USD 30 at API prices for all of it, controls and reruns included; an
   audit run costs about USD 0.8 to 1.4 on this small change.
 
+## v0.10.1 · A commit per step and a Git line (2026-11-28)
+
+The evidence: in a real project a step was recorded as "done, 897 tests, check exits 0,
+not committed", with the next step's files on top, and the next session could not tell
+whose changes were whose. Real headless sessions, allowed to run any git command:
+
+| Check | Result |
+|---|---|
+| `Commits: per step` in the rules, a small task: the agent commits it, the commit holds the step's file, and the reply's Git line names that commit's hash | **2 of 2** |
+| The same with another session's uncommitted edit in `README.md`: kept out of the agent's commit, not discarded, and named in the Git line | **2 of 2** |
+| The ten v0.10.0 cases again (block alone with *First:* and a Git line, benign, once, `off`, handoff) | **10 of 10** |
+
+- Without the `Commits:` line the agent still doesn't commit on its own (the risky case
+  kept its *First:* line). Claude Code commits only when asked, so the permission has to
+  come from the project's rules.
+- Cost: about USD 3 at API prices.
+
 ## v0.10.0 · One delivery cycle and a review cadence (2026-11-28)
 
 Evidence first: the closings of one real project's 48 audit-related turns (its session

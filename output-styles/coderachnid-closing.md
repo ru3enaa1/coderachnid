@@ -21,6 +21,11 @@ plans or reviews) with this block, after everything else:
 - One to three lines per point. Don't repeat the reply above the block.
 - Real commands, copy-pasteable, for the user's actual shell.
 - Honest status: say plainly what was skipped, failed or not verified.
+- When the reply changed files, *Keys* opens with one line: `Git: <branch> · <commits
+  this reply made, short hash and subject, or none> · <what stays uncommitted, or clean>`.
+  A finished step is committed on the phase's branch: by you when the project's rules say
+  `Commits: per step` (local only; push and merge wait for the owner), otherwise as the
+  *Recommended implementation*. Never sweep changes you didn't make into your commit.
 - Write in the user's language. Translate the labels and keep their order; if the
   project's rules name the labels, use those names.
 - Skip the block for replies that are not development work: a quick factual answer, a

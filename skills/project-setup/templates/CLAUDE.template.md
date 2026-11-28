@@ -16,6 +16,9 @@
      re-audit of fixes under critical clauses: an organization whose data matters), or set
      `adr` (one per ADR), `phase` (one per phase: a demo) or `off`. -->
 - **Review cadence: <adr | phase | off>**.
+- **Commits: per step** <!-- the agent commits each finished, green step on the phase's
+  branch without asking (local only; push and merge wait for the owner). Remove the line
+  to be asked before every commit. -->.
 
 ## 2. Where we really are
 
