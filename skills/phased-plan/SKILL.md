@@ -43,8 +43,8 @@ It contains:
 - **F0 is foundations**: build, tests, architecture tests, coverage gates, the data
   layer with migrations, security baseline, project rules file. Nothing visible to users
   is built on sand.
-- **One branch per phase** (`feat/f1-<name>`). Conventional commits. It merges into
-  `main` only with the human's approval.
+- **Every phase runs the same delivery cycle** (below): one branch, one review point,
+  one merge.
 - **Before starting a phase:** read its section, read the existing code, say what is
   missing and what will change, and agree on it *before* writing code.
 - **Closing a phase:** run the definition of done, write the status line, update the
@@ -88,3 +88,26 @@ It contains:
   what is closed, what is next), so a new session can start without re-explaining.
 - **After the milestone, validate in the field** before adding phases. The product is
   judged by real use, not by features shipped.
+
+## The delivery cycle
+
+One shape for every phase, so the closing, the audit and the handoff all point at the
+same next step. When its shape changed from one phase to the next, a working session
+recommended "commit and push" and an audit in one breath, and audits ran on a tree
+that kept moving.
+
+1. **Open:** a branch from `main` (`feat/f1-<name>`). A risky phase starts with
+   `adr-guard plan`; the accepted ADR is the branch's first commit.
+2. **Build:** one commit per sub-step on that branch, with the checks green before each.
+   A fix of the same phase never gets its own branch, and a shared commit is never
+   amended.
+3. **Close:** the definition of done passes and the tree is clean. Pushing the branch is
+   the owner's call at any moment; it is not a step of the review.
+4. **Review point**, set by the project's review cadence (`adr-guard`): each ADR's last
+   commit (strict, the default, or `adr`) or the phase's last commit (`phase`), audited
+   from its base to that commit in a new chat, used only for that audit and then closed.
+   That recommendation is the closing's only next step.
+5. **Result:** pasted back into the working chat, which commits the report and the fixes
+   on the same branch. A re-audit of the fixes when the cadence asks for one.
+6. **Merge** into `main` with the owner's yes, then push and update the status line and
+   "where we really are". The next phase branches from the new `main`.

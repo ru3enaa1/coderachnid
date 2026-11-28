@@ -91,6 +91,12 @@
 - Headless Edge/Chrome without its own `--user-data-dir` can hand off to the user's
   running browser and return at once, with no screenshot. Pass a dedicated profile
   folder and check that the output file exists. Confirmed 2026-10-13.
+- **A screenshot also hangs when the same process serves the page and waits on the
+  browser** (`execFileSync`): the server can't answer while it blocks. Start the browser
+  asynchronously, with a timeout. Confirmed 2026-11-26.
+- **`--virtual-time-budget` fires timers but doesn't advance animations the same way**: a
+  capture taken mid-reveal showed an earlier step's path still half drawn. Use it for
+  final states only; check motion with real-time frames over the DevTools protocol.
 - An SVG shown through `<img>` (a README, an `<img src>`) cannot load web fonts or run
   scripts. Use a system font stack or convert the text to paths. Anticipated.
 - A scripted `focus()` doesn't trigger `:focus-visible` in a headless browser. Test it

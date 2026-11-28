@@ -89,7 +89,9 @@ What happens:
 - It writes down the signals that would mean "don't build" before it searches.
 - It looks for people already describing the problem in communities, forums and reviews.
   It quotes only pages it could open; if a site blocks automated reading, it asks you to
-  open the thread and paste it.
+  open the thread and paste it. A search-and-scrape tool connected to Claude Code (for
+  example Firecrawl's MCP server) lets it open more pages per search; it's optional, and
+  the same rules apply to what it returns.
 - It finds products that already earn money from the problem, and reads revenue
   estimates for what they are: models, not measurements.
 - It sizes the market, ranks the top ten problems, and maps the five main competitors
@@ -212,20 +214,38 @@ this migration"*.
 For code you deliver to an organization or a client, code written mostly by AI agents,
 or a feature that handles money, identity or personal data.
 
+- **How often: the review cadence.** A `Review cadence:` line in your rules file sets it:
+
+  | Line | One audit per | Re-audit the fixes after | For |
+  |---|---|---|---|
+  | none (strict) | ADR | a BLOCK, or any fix under a critical clause | an organization whose data matters |
+  | `adr` | ADR | a BLOCK | regular product work |
+  | `phase` | phase, covering all its ADRs | a BLOCK | a demo, or few iterations |
+  | `off` | nothing | — | a prototype |
 - **The sixth sense.** Ask *"does this task need adr-guard?"*, or just work. When a
-  change that touches authentication, money, personal data, a schema, a public API,
-  security settings or code that goes to someone else is complete, the closing ends with
-  a recommendation block: why (with the file that shows it), the scope, the complete
-  command to run in a new session, and what to bring back. It says it **once**: nothing
-  while you are still building, nothing again after you've seen it, nothing when no file
-  shows a trigger. The check is read-only: it never builds, tests or writes to decide.
-- **The thread between the two sessions.** The audit runs in a new session, so the two
-  conversations talk through two fixed blocks. You copy the command from the
+  phase that touches authentication, money, personal data, a schema, a public API,
+  security settings or code that goes to someone else reaches its review point (each
+  ADR's last commit, or the phase's with `phase`), the closing ends with a recommendation
+  block: why (with the file that shows it), the scope, what to
+  commit first if something is still uncommitted, the complete command to run in a new
+  session, and what to bring back. That block is the whole recommended next step: no
+  "commit and push" beside it. It says it **once**: nothing while the phase is being
+  built, nothing again after you've seen it, nothing when no file shows a trigger.
+- **The thread between the two sessions.** Each audit gets a new, empty chat, used only
+  for it and closed afterwards, so the block is written to stand alone (no reference to
+  your conversation, no secrets). The two conversations talk through two fixed blocks. You copy the command from the
   recommendation block into the new session; that session ends with an
   `adr-guard result` block (verdict, the report's path, what to fix first, the next
   step); you paste it back where you were working, and that session opens the report and
-  continues from it: fixing blockers first, each with a failing test, and telling you
-  whether a re-audit is needed.
+  continues from it on the same branch: fixes first (each with a failing test), then one
+  commit for the report and one per fix. A re-audit of the fixes, in yet another new
+  chat, when the cadence asks for one; otherwise the merge. The audit chat never commits,
+  switches branch or pushes, and its last line tells you to close it.
+- **The delivery cycle** (`phased-plan`) puts every step in one order, so the closing,
+  the audit and the handoff never disagree: open the phase's branch → one commit per
+  step → the phase complete and committed → the review point → the result, with its
+  fixes, on the same branch → merge into `main` with your yes, then push. A handoff
+  records where in that cycle the work is, and never commits to "leave things tidy".
 - **Before the code:** `/coderachnid:adr-guard plan "<the task>"` writes the ADR with
   numbered decision clauses, an objective check for each one, a scope fence (what may
   change, what must not), the damage to watch and the rollback, plus a baseline of the

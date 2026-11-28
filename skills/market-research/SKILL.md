@@ -13,7 +13,9 @@ Market: $industry · Regions: $regions.
 
 Write the report in the user's language. If an argument is missing, ask for it before
 starting. Use web search and read the pages themselves; if web tools are not available,
-say so and deliver only the research plan, with no figures (see `sourced-data`).
+say so and deliver only the research plan, with no figures (see `sourced-data`). A
+search-and-scrape tool connected to the session (for example Firecrawl's MCP server)
+opens more pages per search; how to use one: `references/demand-signals.md`.
 
 ## Frame the problem before searching
 

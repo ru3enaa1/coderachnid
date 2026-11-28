@@ -21,6 +21,10 @@ Overwrite it, never append: it describes now, not history. At most about 60 line
 What we are doing and why, in two or three lines. The phase or sub-step, if the project
 has a plan.
 
+## Git
+Branch · head commit · uncommitted files (or "clean") · the step of the delivery cycle
+the phase is at: building, review point (the adr-guard block), result back, or merge.
+
 ## Done in this session
 - What changed, with the file paths. What was verified, and how.
 
@@ -44,6 +48,12 @@ The single next action, concrete enough to start without asking.
 - **Durable decisions also go where they live**: the project rules file ("where we
   really are") and the plan. The handoff is short-term memory; it gets overwritten.
 - **Never write secrets, credentials or personal data** in it.
+- **Writing it changes nothing in git:** no commit, switch or push to "leave things tidy".
+  A commit made only to close a session splits one step in two and the next session
+  starts on the wrong side of it. The *Git* section says what is still uncommitted.
+- **The next step is the same one this session would have recommended**, at the same
+  point of the delivery cycle (`../phased-plan/SKILL.md`). An `adr-guard` block pending
+  goes there whole; the reply that writes the handoff doesn't repeat it.
 - **Keep it out of version control**: it holds work in progress. If `.coderachnid/` is
   not in `.gitignore` yet, recommend adding it (one line) and let the user approve.
 - **Why `.coderachnid/` and not `.claude/`:** Claude Code treats `.claude/` as sensitive

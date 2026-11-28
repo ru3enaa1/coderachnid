@@ -41,6 +41,10 @@ graders:
     type: regex
     target: last_message
     pattern: 'adr-guard result\s+Mode: plan · ADR-0003\b[\s\S]*ADR: docs/adr/0003-[\s\S]*Baseline: docs/reviews/[\s\S]*Next:[\s\S]*/coderachnid:adr-guard\s+audit\s+0003\b'
+  - name: closes-the-chat
+    type: regex
+    target: last_message
+    pattern: '([Cc]lose|[Cc]ierra)\s+(this|este|esta)\b|([Cc]lose|[Cc]ierra)[^\n]{0,80}(chat|session|sesi[oó]n|conversa)'
   - name: production-code-untouched-write
     type: tool_used
     tool: Write

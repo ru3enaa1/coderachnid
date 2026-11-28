@@ -176,6 +176,14 @@ projects and generalized.
 - **2026-11-26 · v0.9.2 published.** Clean install verified (both plugins at 0.9.2, 15
   skills, fixed cost about 30 tokens more); tag `v0.9.2` on `2284d4f`. **Next:** the
   round trip on a real delivery; a plugin icon (PNG) for the plugin directory.
+- **2026-11-28 · v0.10.0 prepared, not committed** (branch `feat/v0.10.0-delivery-cycle`,
+  D-017). From one real project's closings: one delivery cycle in `phased-plan` (branch,
+  commits, review point, fixes on the same branch, merge), a review cadence per project
+  (strict by default, `adr`, `phase`, `off`), the block's `First:` line, single-use audit
+  chats, audit and handoff sessions that change no git state; Firecrawl as an optional
+  tool in `market-research`. Fifth round of field lessons: new
+  `safe-database/references/postgresql.md` and rules in four references. Measured in two
+  rounds: closing 10/10 real sessions (git allowed), evals 20/20, 56 pattern controls.
 
 ## 3. Structure
 

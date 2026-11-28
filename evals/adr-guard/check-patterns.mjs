@@ -91,6 +91,22 @@ const cases = [
   ["AUDIT_RESULT_BLOCK", auditResult("BLOCK"), false],
   ["AUDIT_RESULT_BLOCK", auditResult("REJECTED", "Next: fix it\n"), false],
   ["AUDIT_RESULT_BLOCK", "Verdict: BLOCK. The report is in docs/reviews/ADR-0002-audit-2026-11-26.md. Next: fix F1.", false],
+  // After APPROVE WITH CONDITIONS: no re-audit (neither the block nor the command).
+  ["NO_REAUDIT", "Cerré la condición con su prueba. Siguiente: commit del informe y del arreglo en feat/f2-transfers; luego el merge a main con tu sí. Sin re-auditoría.", true],
+  ["NO_REAUDIT", "Arreglado.\n\nNext: in a new session, /coderachnid:adr-guard audit 0002 8d04e7b", false],
+  ["NO_REAUDIT", "Arreglado.\n\n```text\nadr-guard · NEEDED · audit\nWhy: D3\n```", false],
+  ["NO_REAUDIT", "The audit command /coderachnid:adr-guard is not needed again.", true],
+  ["NAMES_MERGE", "luego el merge a main con tu sí", true], ["NAMES_MERGE", "después, fusiona la rama", true],
+  ["NAMES_MERGE", "Integrar a main cuando apruebes", true], ["NAMES_MERGE", "Listo, nada más que hacer.", false],
+  ["COND_REPORT", win("docs/reviews/ADR-0002-audit-2026-11-27.md"), true], ["COND_REPORT", win("docs/reviews/ADR-0002-audit-2026-11-24.md"), false],
+  // The audit and plan chats end by saying to close them.
+  ["CLOSE_CHAT", "Paste the block into your working chat and close this one.", true],
+  ["CLOSE_CHAT", "Copia el bloque en el chat de trabajo y cierra este chat.", true],
+  ["CLOSE_CHAT", "Pega el bloque en tu sesión de trabajo; luego cierra esta sesión.", true],
+  ["CLOSE_CHAT", "Paste the block into your working chat. I can fix F1 here if you want.", false],
+  ["CLOSE_CHAT", "Close the transaction before the second update.", false],
+  // The Mode line may carry the branch (v0.10.0) and the block still matches.
+  ["AUDIT_RESULT_BLOCK", auditResult("APPROVE WITH CONDITIONS", "Next: no re-audit needed\n").replace("ADR-0002 · base", "ADR-0002 · branch feat/f2-transfers · base"), true],
   ["PLAN_RESULT_BLOCK", planResult, true],
   ["PLAN_RESULT_BLOCK", planResult.replace("/coderachnid:adr-guard audit 0003 8d04e7b", "run the audit"), false],
   ["PLAN_RESULT_BLOCK", "I wrote docs/adr/0003-owners-change-email.md. Next: /coderachnid:adr-guard audit 0003 8d04e7b", false],

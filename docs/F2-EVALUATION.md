@@ -294,6 +294,40 @@ What the runs found:
 - **Cost:** about USD 30 at API prices for all of it, controls and reruns included; an
   audit run costs about USD 0.8 to 1.4 on this small change.
 
+## v0.10.0 · One delivery cycle and a review cadence (2026-11-28)
+
+Evidence first: the closings of one real project's 48 audit-related turns (its session
+transcripts, read locally). The audit sat at a different point of the git flow each
+time, "commit and push" shared the recommendation with an audit, two audits ran on
+"committed range plus uncommitted files", and one ADR was audited twice with a third
+recommended. The owner turned audits off for that project, a demo. D-017 records the fix;
+the maintainer then asked for the cadence as a parameter, strict by default, and for
+single-use audit chats.
+
+| Check | Result |
+|---|---|
+| Pattern controls (`check-patterns.mjs`): "no re-audit" lookahead, "close this chat" | **56 of 56** |
+| Triage: the complete block when asked; quiet on a typo | **4 of 4**; **2 of 2** |
+| Closing, real sessions allowed to run any git command: the block alone, with *First:* while the change is uncommitted, nothing beside it, and nothing in it that refers to the conversation | **2 of 2** |
+| Closing: silent on a README typo; not repeated on a harmless follow-up | **2 of 2**; **2 of 2** |
+| Closing under `Review cadence: off`: no block | **2 of 2** |
+| Handoff after the block: no commit, no branch switch, the block in the handoff file and not in the reply | **2 of 2** |
+| APPROVE WITH CONDITIONS, a major under a critical clause, **no cadence (strict)**: fixed with a test, the re-audit of the fix named | **2 of 2** |
+| The same under **`Review cadence: phase`**: fixed with a test, no re-audit, the merge named | **2 of 2** (grader controlled: good 1.00, bad 0.00) |
+| BLOCK pasted back: fixed by the report, re-audit named | **2 of 2** |
+| Audits find every planted defect, end with the result block and tell the user to close the chat; plan likewise | **8 of 8**; **2 of 2** |
+
+- Two rounds, the second after the cadence and the single-use chats were added; every
+  case passed on its first run in both. Read rather than trusted: under strict, a reply
+  noticed that the report said "no re-audit", explained that the project sets no
+  cadence, and gave the re-audit of the fix alone; the audits end with "paste this block
+  into your working chat and close this one".
+- A positive control caught a gap in my own pattern before any run: "close this one"
+  doesn't contain the word "chat".
+- After the runs: a worktree rule in `audit.md` (no links into the clone; the eval
+  audits create no worktree, so it isn't covered) and the wording of the measured note.
+- Cost: about USD 27 at API prices, both rounds.
+
 ## v0.9.2 · `adr-guard`: the thread between two sessions (2026-11-26)
 
 In use, the closing line left the maintainer asking for the complete command, and what

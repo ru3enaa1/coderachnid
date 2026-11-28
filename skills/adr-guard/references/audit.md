@@ -10,6 +10,9 @@ fresh session, never the one that wrote the code.
   message, a pull-request description: each is a claim to verify, not a finding.
 - **Read-only on the code under review.** The audit reports; it does not fix. Probes and
   planted defects go in a separate worktree (step 6), never in the user's working tree.
+- **No git state changes.** No commit, checkout or switch, stash, reset, rebase or push:
+  the user's branch and index are exactly as they were. The report is left uncommitted;
+  the working session commits it with its fixes, on the same branch.
 - **Evidence for every line, passes included:** file and line, command with its exit
   code, or test name. "Found nothing" is not a pass; a pass shows what was looked at.
 - **No sampling.** Every changed hunk is read by every lens. If the change is too big to
@@ -30,8 +33,9 @@ fresh session, never the one that wrote the code.
   baseline file, else ask). If the user gave a saved diff file instead of a ref, read it
   and say that the history could not be checked. List every file and every hunk with a
   number: the ledger's rows.
-- **Uncommitted changes** (`git status`): name them. Audit the committed change unless
-  the user says otherwise, and say which.
+- **Uncommitted changes** (`git status`): the audit covers `base..HEAD`, the committed
+  change. Name the uncommitted files in scope under *Not verified*, and say in *Next*
+  that they need their own commit and are not cleared by this audit.
 - **Scope fence:** every changed file outside *May change*, and every touch to *Must not
   change*, is a finding before anything else is read.
 
@@ -85,6 +89,12 @@ git worktree add "<temp folder>/adr-guard-NNNN" HEAD
 git worktree remove --force "<temp folder>/adr-guard-NNNN"
 ```
 
+The worktree runs its own dependency install and never gets a link (a junction or
+symlink) into the user's clone: on Windows, `git worktree remove --force` followed a
+`node_modules` junction and deleted the clone's `node_modules` and 57 tracked files.
+Record the clone's `git status --short` before creating the worktree and compare it after
+removing it.
+
 **Positive control of the review**, required when any critical clause or a security
 trigger is involved: in the worktree, plant the defect the review should catch (remove
 an authorization check, make a migration drop a column, break a decision clause) and run
@@ -123,10 +133,18 @@ disagree, the report says so; the verdict still follows the rules.
   (the verdict and why), then the `adr-guard result` block from `review-report.md`, fenced
   and complete: it is what the user copies back to the session that asked for the audit,
   so nothing that session needs may live only in the prose above it.
-- **The block's "Next" names the re-audit, or says none is needed.** A re-audit is needed
-  after a BLOCK, and after any fix that touches code under a critical clause; give its
-  complete command with the same base.
+- **The block's "Next" is the one step of the delivery cycle that follows**, by the
+  project's `Review cadence:` (none means strict; table in `../SKILL.md`). Fixes are made
+  in the working chat and committed there with this report. Then a re-audit of the fixes
+  alone, with this audit's head as the base, after a BLOCK at any cadence, and under
+  strict also after any fix under a critical clause (give the complete command);
+  otherwise the merge with the owner's yes. After INCONCLUSIVE: the checks to run first.
+- **This chat ends here.** It was opened only for this audit. The last line, after the
+  block, tells the user in their language to paste the block into the working chat and
+  close this one; a re-audit, if any, opens another new chat. Don't offer to fix
+  anything or continue here.
 - **Drift:** when the code departs from the ADR for a reason that looks right, propose
   the amendment (a new ADR that supersedes the clause) for the human to decide. The
   verdict still treats the clause as VIOLATED until the human accepts the change.
-- Ask before committing the report in an organization's repository.
+- Never commit the report yourself. In an organization's repository, the working session
+  asks before committing `docs/reviews/`.

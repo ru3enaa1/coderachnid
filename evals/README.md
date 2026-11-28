@@ -66,6 +66,11 @@ claude plugin eval . --tag compliance --scaffold --trust-plugin --no-publish --a
   `--no-session-persistence`** (empty, one per working directory). A script that runs
   sessions in temp folders removes what it made, matching the random part of its own
   temp folder's name, never a broader pattern.
+- **"Must not say X" is a lookahead.** The regex grader has no negation, so a reply that
+  must not ask for a re-audit is matched with `^(?![\s\S]*X)[\s\S]*$`, and controlled with
+  a reply that says X and one that doesn't.
+- **Allow what the rule forbids.** The closing check lets its sessions run any git
+  command: "the handoff doesn't commit" proves nothing if committing was never allowed.
 - **A standard needs its own check.** The blocks `adr-guard` uses between sessions have
   fixed keys, so their grader patterns are tested against good and bad samples:
   `node evals/adr-guard/check-patterns.mjs`.

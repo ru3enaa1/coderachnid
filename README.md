@@ -85,7 +85,8 @@ each cites its source and is marked as anticipated until a project confirms it.
 
 Stack-specific knowledge lives in each skill's `references/` and is loaded only when the
 task needs it: Windows shells, Java/Spring, server-side templates and HTMX, web
-frontend and generated art, documents rendered to screen and PDF, SQLite and MySQL, apps
+frontend and generated art, documents rendered to screen and PDF, SQLite, MySQL and
+PostgreSQL, apps
 served on the user's own machine, desktop apps (a native window, the installer, the
 release), vulnerability scans and release artifacts, importing a customer's file, AI
 model integration, data files written by people (YAML, JSON), reproducible outputs, the
@@ -155,12 +156,15 @@ stage, with the commands to type and what you get:
 
 For a change where a mistake is expensive (code delivered to an organization, money,
 personal data, a schema, a public API), `adr-guard` is the sixth sense: when such a
-change is complete it tells you, once, why a deep review is worth it, with the complete
-command for a new session. `/coderachnid:adr-guard plan` writes the ADRs with checkable
-clauses before the code; `/coderachnid:adr-guard audit` checks the code against them
-afterwards and never approves with a gap in its coverage. The audit ends with a standard
-`adr-guard result` block; paste it back where you were working and that session picks up
-the thread from the report.
+phase reaches its last commit it tells you, once, why a deep review is worth it, with the
+complete command for a new session. `/coderachnid:adr-guard plan` writes the ADRs with
+checkable clauses before the code; `/coderachnid:adr-guard audit` checks the code against
+them afterwards and never approves with a gap in its coverage. The audit ends with a
+standard `adr-guard result` block; paste it back where you were working and that session
+picks up the thread from the report. Every phase follows one delivery cycle (branch,
+commits, review point, fixes, merge), and a `Review cadence:` line in your rules file sets
+how often to audit: strict by default (per ADR, re-auditing critical fixes), per ADR,
+per phase for a demo, or off. Each audit runs in its own new chat.
 
 ### The five-point closing
 

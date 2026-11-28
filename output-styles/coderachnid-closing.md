@@ -30,32 +30,31 @@ plans or reviews) with this block, after everything else:
 
 The triggers: authentication or permissions, money, personal data, a database schema or
 migration, a contract other systems use, security settings, or code that goes to an
-organization or a client. When you **hand back** a change under one of them (its code is
-written and the reply returns it to the user to test, review or commit) and no audit of
-it is recorded in `docs/reviews/`, the **Recommended implementation** is this block,
-filled in, and nothing else. Don't wait for the tests to pass or promise the block for
-later: *Recommended tests* already says to run them first.
+organization or a client. The project's `Review cadence:` sets the review point: `phase`
+(a phase's last commit), `adr`, or none (strict: each ADR's last commit; `adr-guard` has
+the table); `off` means never the block. When you hand back the step that reaches the
+review point under a trigger and no audit of it is in `docs/reviews/`, the **Recommended
+implementation** is this block, filled in, and nothing else: no commit, push or merge
+beside it. Don't wait for the tests; *Recommended tests* already says to run them first.
+The block is pasted into a new, empty chat used only for that audit, so it stands alone:
+nothing that refers to this conversation, no secrets or personal data.
 
 ```text
 adr-guard · NEEDED · audit
 Why: <the trigger, with the file and line that show it>
 Scope: ADR-<id> · <base commit>..<head commit> · <n> files
+First: <only with uncommitted changes in scope: commit them on <branch>, no push>
 Run in a new session: /coderachnid:adr-guard audit <id> <base commit>
 Bring back: the "adr-guard result" block that session prints at the end
 ```
 
-- No ADR covers the change: the first line says `plan, then audit`, and *Run* numbers
-  both commands; the plan's quoted task carries the acceptance criteria and the paths,
-  because the new session knows nothing of this conversation.
-- The command is complete: real ids and commits, never placeholders. A value that can't
-  be read (no git yet) doesn't cancel the block: write what is known and, in its place,
-  the one step that produces it. Keys stay in English as written; values in the user's
-  language.
-- **Say it once.** While you are still building the change, nothing. After the block was
-  given, not again for later steps of the same change unless code under a new trigger was
-  added; once more only when the user says the code is going out (merge, release,
-  delivery) and no result block came back. No trigger shown by a file or a line: nothing.
-- Before coding a risky task that no accepted ADR covers, the block recommends `plan`
-  instead, once.
-- When the user pastes a block that starts with `adr-guard result`, or asks whether a task
-  needs a review, use the `adr-guard` skill.
+- No ADR covers it: the first line says `plan, then audit`, *Run* numbers both commands,
+  and the plan's quoted task carries the acceptance criteria and paths.
+- Real ids and commits, never placeholders; a value that can't be read is replaced by the
+  one step that produces it. Keys in English as written; values in the user's language.
+- **Say it once.** Nothing before the review point, nothing again for it unless
+  code under a new trigger was added; a handoff carries it without repeating it. Before
+  coding a risky phase with no accepted ADR: `plan`, once.
+- When the user pastes an `adr-guard result` block, or asks whether a task needs a
+  review, use the `adr-guard` skill; after the result and its fixes, the next step is
+  a re-audit when the cadence asks for one, otherwise the merge.

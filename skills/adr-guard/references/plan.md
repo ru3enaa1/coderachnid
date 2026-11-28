@@ -114,7 +114,10 @@ memory or from what someone said earlier.
   change the status to **accepted** with the date. Until then, implementation waits.
 - **Give the clauses to whoever implements.** When agents write the code, paste the
   decision clauses and the scope fence into their instructions: they are the brief.
-- **End the reply with the result block** for a plan (`review-report.md`), fenced: the ADR
-  and baseline paths, the clause counts, and in *Next* the complete audit command for
-  later, in a new session, with the base filled in:
-  `/coderachnid:adr-guard audit NNNN <base commit>`.
+- **End the reply with the result block** for a plan (`review-report.md`), fenced: the
+  branch, the ADR and baseline paths, the clause counts, and in *Next* the delivery cycle
+  from here (accept, commit the ADR and baseline as the branch's first commit, build the
+  phase) and the complete audit command for its last commit, with the base filled in:
+  `/coderachnid:adr-guard audit NNNN <base commit>`. Write the files; don't commit them.
+- **This chat ends with the block.** It was opened only for the plan: the last line tells
+  the user to paste the block into the working chat and close this one.

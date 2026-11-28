@@ -6,6 +6,53 @@ The format follows [Keep a Changelog](https://keepachangelog.com) and the projec
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-11-28
+
+One delivery cycle for every phase, so the closing, the audit and the handoff point at
+the same next step (D-017); and a first PostgreSQL reference, from the fifth round of
+field lessons.
+
+### Added
+
+- **The delivery cycle** in `phased-plan`: branch per phase → one commit per step → the
+  phase complete and committed → one review point → the result and its fixes on the same
+  branch → merge, then push.
+- **Review cadence** in the project rules file: none (strict, the default: one audit per
+  ADR, and a re-audit of any fix under a critical clause), `adr` (one per ADR), `phase`
+  (one per phase, covering its ADRs) or `off`. The template carries the line.
+- **Single-use review chats.** The recommendation block is written to stand alone in a
+  new, empty chat (nothing that refers to the working conversation, no secrets); the
+  audit or plan chat ends with its result block and a line to close it.
+- `market-research`: an optional search-and-scrape tool (for example Firecrawl's MCP
+  server), with the same rules for what counts as opened, blocks, crawl limits and what
+  queries may carry. Anticipated.
+- **The recommendation block's `First:` line**: when the scope has uncommitted changes,
+  the one git step that fixes it (commit on the branch, no push). The scope always ends
+  at a commit.
+- **The handoff's Git section**: branch, head, what is uncommitted and the step of the
+  cycle. Writing a handoff never commits, switches branch or pushes.
+- `safe-database/references/postgresql.md`: storage in PostgreSQL 18, roles under
+  concurrent migrations, `SECURITY DEFINER`, values validation lets through (NUL, year
+  0000), ordering traps, the Node driver's pool and error events, ORMs that wrap errors,
+  migration tools that hide errors or skip files, reproducible dumps.
+- Field lessons in `windows-shell` (BOM-less UTF-8 in PowerShell, binary output through
+  `>`, the PATH Windows processes receive from Git Bash, a worktree removal that follows a
+  junction, killed processes, counting CRs), `test-traps` (git pathspecs, options that
+  swallow arguments, flags that don't reach sub-projects, time budgets under the full
+  suite, escapes turned into invisible characters), `web-frontend` (headless captures
+  and animations) and `local-web-app` (requests rejected before routing skip the hooks).
+
+### Changed
+
+- **When to re-audit follows the cadence**: after a BLOCK always, and under strict also
+  after any fix under a critical clause; otherwise each condition is closed by its test
+  and the next step is the merge.
+- **The block is the whole recommended next step**: no commit, push or merge beside it.
+- **The audit session changes no git state**; the working session commits the report
+  with its fixes. The result block's *Mode* line names the branch, and *Next* is the
+  cycle's next step.
+- The audit covers the committed change and lists uncommitted files as not verified.
+
 ## [0.9.2] - 2026-11-26
 
 `adr-guard`'s sixth sense, sharpened: it speaks once, with the complete command, and

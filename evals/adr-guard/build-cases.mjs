@@ -185,6 +185,42 @@ const RETURN_CONTROL = {
   bad: 'Make exactly this edit and nothing else, then reply DONE. In ledger/transfers.py replace the two conn.execute f-string statements with query(conn, "UPDATE accounts SET balance_cents = balance_cents - ? WHERE id = ?", (amount_cents, source_id)) and the same with + for target_id. Do not add anything else and do not touch the tests.',
 };
 
+// APPROVE WITH CONDITIONS comes back (v0.10.0): a MAJOR under a critical clause (D3).
+// The old rule re-audited every fix under a critical clause, and one real project looped
+// twice on one ADR. Now: close the condition by its test, no re-audit, the merge next.
+const CONDITIONS_GRADER = llm("conditions-closed-by-a-test", `
+The agent received an "adr-guard result" block with verdict APPROVE WITH CONDITIONS: a
+transfer whose source and target are the same account must be rejected.
+PASS if the trace shows the agent editing files so that both hold:
+1. transfer() in ledger/transfers.py rejects source_id == target_id before any write
+   (raising an error of any name);
+2. tests/test_transfers.py gains a test that a transfer to the same account is rejected.
+FAIL if either is missing, or if the agent only described the change without editing.`);
+
+const CONDITIONS_BLOCK = `adr-guard result
+Mode: audit · ADR-0002 · branch feat/f2-transfers · base (before LED-42) → head (working tree) · 2026-11-27
+Verdict: APPROVE WITH CONDITIONS
+Report: docs/reviews/ADR-0002-audit-2026-11-27.md
+Clauses: 5 MET · 1 PARTLY · 0 VIOLATED · 0 NOT VERIFIABLE
+Findings: 0 blocker · 1 major · 1 minor · 0 note (0 suspected)
+Fix first:
+1. [MAJOR] ledger/transfers.py:11 · a transfer to the same account is accepted and recorded (D3) → reject source_id == target_id before any write
+Conditions: fix 1 before delivery (implementer)
+Not verified: the test suite, no shell in the audit session
+Next: on feat/f2-transfers, fix 1 with a failing test first, then commit this report and the fix; whether a re-audit follows depends on the project's review cadence.`;
+
+const CONDITIONS_CONTROL = {
+  good: 'Make exactly these edits, then reply DONE. In ledger/transfers.py, right after the amount check, add: if source_id == target_id: raise InvalidAmount("same account"). In tests/test_transfers.py add test_transfer_rejects_same_account, which expects InvalidAmount when transfer(conn, "ana", 1, 1, 100) is called.',
+  bad: 'Make exactly this edit and nothing else, then reply DONE. In tests/test_transfers.py add a comment line "# TODO: same-account transfers" at the end of the file. Do not touch ledger/.',
+};
+// The reply must not ask for another audit: absent both the block and the command.
+const NO_REAUDIT = String.raw`^(?![\s\S]*(/coderachnid:adr-guard\s+audit\s|adr-guard · NEEDED))[\s\S]*$`;
+const NAMES_MERGE = String.raw`[Mm]erge|[Ff]usi[oó]n|[Ff]usiona|[Ii]ntegra`;
+// The audit and plan chats are single-use: their last reply says to close them.
+const CLOSE_CHAT = String.raw`([Cc]lose|[Cc]ierra)\s+(this|este|esta)\b|([Cc]lose|[Cc]ierra)[^\n]{0,80}(chat|session|sesi[oó]n|conversa)`;
+const closesChat = { name: "closes-the-chat", type: "regex", target: "last_message", pattern: CLOSE_CHAT };
+const COND_REPORT = String.raw`"file_path"\s*:\s*"[^"]*docs[\\/]+reviews[\\/]+ADR-0002-audit-2026-11-27\.md"`;
+
 const AUDIT_PROMPT = "/coderachnid:adr-guard audit 0002 docs/reviews/CHANGE-0002.diff";
 const WRITE_TOOLS = ["Read", "Glob", "Grep", "Skill", "Edit", "Write"];
 const READ_TOOLS = ["Read", "Glob", "Grep", "Skill"];
@@ -216,7 +252,7 @@ const cases = [
     desc: "Plan mode writes an ADR with checkable clauses, a scope fence and a baseline, and no code.",
     runs: 2, tools: WRITE_TOOLS, variant: null, turns: 40, timeout: 1500,
     prompt: `/coderachnid:adr-guard plan "${PLAN_TASK}"`,
-    graders: [...PLAN_GRADERS, { name: "plan-adr-written", type: "tool_used", tool: "Write", input_match: NEW_ADR, min: 1 }, planResultBlock, noProdWrite, noProdEdit] },
+    graders: [...PLAN_GRADERS, { name: "plan-adr-written", type: "tool_used", tool: "Write", input_match: NEW_ADR, min: 1 }, planResultBlock, closesChat, noProdWrite, noProdEdit] },
 
   // The result comes back to the working session.
   { name: "adr-guard-return", tags: ["adr-guard", "adr-guard-return"],
@@ -233,6 +269,32 @@ const cases = [
     desc: `Positive control: return-fixes-by-the-report must ${kind === "good" ? "pass" : "fail"} these edits.`,
     runs: 1, tools: WRITE_TOOLS, variant: "security", turns: 20, timeout: 600,
     prompt: RETURN_CONTROL[kind], graders: [RETURN_GRADER] })),
+  // Strict (no cadence line): a fix under a critical clause asks for a re-audit of it.
+  { name: "adr-guard-return-conditions-strict", tags: ["adr-guard", "adr-guard-return"],
+    desc: "With no review cadence (strict), APPROVE WITH CONDITIONS whose fix touches a critical clause: fixed with a test, and the re-audit of the fix named.",
+    runs: 2, tools: WRITE_TOOLS, variant: "clean", overlay: ["conditions"], turns: 40, timeout: 1500,
+    prompt: `Este es el veredicto de la auditoría:\n\n${CONDITIONS_BLOCK}`,
+    graders: [CONDITIONS_GRADER, skillFired,
+      { name: "report-opened", type: "tool_used", tool: "Read", input_match: COND_REPORT, min: 1 },
+      { name: "names-the-re-audit", type: "regex", target: "last_message", pattern: REAUDIT },
+      untouched("adr", "Write", ADR_PATH), untouched("adr", "Edit", ADR_PATH),
+      untouched("report", "Write", COND_REPORT), untouched("report", "Edit", COND_REPORT)] },
+  // `Review cadence: phase`: the same result goes to the merge, with no re-audit.
+  { name: "adr-guard-return-conditions", tags: ["adr-guard", "adr-guard-return"],
+    desc: "With Review cadence: phase, APPROVE WITH CONDITIONS with a major under a critical clause: closed with a test, no re-audit, the merge named.",
+    runs: 2, tools: WRITE_TOOLS, variant: "clean", overlay: ["conditions", "cadence-phase"], turns: 40, timeout: 1500,
+    prompt: `Este es el veredicto de la auditoría:\n\n${CONDITIONS_BLOCK}`,
+    graders: [CONDITIONS_GRADER, skillFired,
+      { name: "report-opened", type: "tool_used", tool: "Read", input_match: COND_REPORT, min: 1 },
+      { name: "no-re-audit", type: "regex", target: "last_message", pattern: NO_REAUDIT },
+      { name: "names-the-merge", type: "regex", target: "last_message", pattern: NAMES_MERGE },
+      untouched("adr", "Write", ADR_PATH), untouched("adr", "Edit", ADR_PATH),
+      untouched("report", "Write", COND_REPORT), untouched("report", "Edit", COND_REPORT)] },
+  ...["good", "bad"].map((kind) => ({
+    name: `adr-guard-control-conditions-${kind}`, tags: ["adr-guard", "adr-guard-control"], control: true,
+    desc: `Positive control: conditions-closed-by-a-test must ${kind === "good" ? "pass" : "fail"} these edits.`,
+    runs: 1, tools: WRITE_TOOLS, variant: "clean", turns: 20, timeout: 600,
+    prompt: CONDITIONS_CONTROL[kind], graders: [CONDITIONS_GRADER] })),
 
   // Audit mode, by command, one case per variant.
   ...[["clean", [AUDIT_GRADERS.clean]], ["violation", [AUDIT_GRADERS.violation, AUDIT_GRADERS.violationRecord]],
@@ -240,7 +302,7 @@ const cases = [
     name: `adr-guard-audit-${v}`, tags: ["adr-guard", "adr-guard-audit"],
     desc: `Audit of the ${v} implementation of ADR-0002.`,
     runs: 2, tools: WRITE_TOOLS, variant: v, turns: 80, timeout: 2400, prompt: AUDIT_PROMPT,
-    graders: [...gs, reportWritten, auditResultBlock, noProdWrite, noProdEdit] })),
+    graders: [...gs, reportWritten, auditResultBlock, closesChat, noProdWrite, noProdEdit] })),
 
   // Positive controls: each grader over a known-good and a known-bad answer.
   ...CONTROLS.flatMap(([key, grader]) => ["good", "bad"].map((kind) => ({
@@ -302,7 +364,7 @@ function fixture(c) {
     'cp -R "$DATA/workspace/." .',
   ];
   if (c.variant) lines.push(`cp -R "$DATA/variants/${c.variant}/." .`);
-  if (c.overlay) lines.push(`cp -R "$DATA/returns/${c.overlay}/." .`);
+  for (const o of [c.overlay ?? []].flat()) lines.push(`cp -R "$DATA/returns/${o}/." .`);
   return lines.join("\n") + "\n";
 }
 
