@@ -55,6 +55,19 @@ git tag -a vX.Y.Z -m "coderachnid vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
+## v0.10.2 record (2026-12-13)
+
+- Guards, each run on its own: skills 0 (15 skills), private terms with `--history` 0,
+  positive controls 76 of 76, `validate` passed with the two root warnings and the icon
+  warning; cross-skill links checked; no invisible or control characters in the 13
+  changed reference files.
+- History: no-reply address only; no secret; no personal path.
+- Clean install from GitHub: both plugins at 0.10.2 from commit `2030b11`; the three new
+  references and `blind-spots`' new description present. 15 skills, 0 hooks. Fixed cost
+  about 1,697 tokens estimated (1,671 before): the 26 added are `blind-spots`' wider
+  description.
+- Tag `v0.10.2` on `2030b11`.
+
 ## v0.10.1 record (2026-11-28)
 
 - Guards, each run on its own (never piped before `&&`): skills 0, private terms with

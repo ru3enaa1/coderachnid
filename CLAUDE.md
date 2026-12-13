@@ -205,6 +205,9 @@ projects and generalized.
   container configuration: Node and Compose reviews went from 0/2 to 5/5 and read the new
   references; the PDF case is flaky with the old and the new description alike (2/3 and
   3/5), an open item.
+- **2026-12-13 · v0.10.2 published.** Clean install verified (both plugins at 0.10.2, 15
+  skills, fixed cost about 26 tokens more); tag `v0.10.2` on `2030b11`. **Next:** the PDF
+  activation case; the next harvests from the recorded baselines.
 
 ## 3. Structure
 
