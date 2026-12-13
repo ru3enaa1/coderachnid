@@ -1,6 +1,6 @@
 ---
 name: blind-spots
-description: Use when editing or reviewing CSS or page layout (an element covering another, spacing, fixed or sticky parts), server templates (Thymeleaf, HTMX), generated documents or PDFs, build files or shell scripts; before saying work is done, ready, safe to ship, merge or release, or that it looks right; when copying code between projects or library versions, running build or shell commands, killing processes, taking screenshots or trusting a self-reported metric. Lists the blind spots AI coding agents repeatedly fall into and the concrete check that exposes each one.
+description: Use when editing or reviewing CSS or page layout (an element covering another, spacing, fixed or sticky parts), server templates (Thymeleaf, HTMX), generated documents or PDFs, build files or shell scripts, or test and container configuration (package.json, tsconfig, Vite or Vitest config, Docker Compose); before saying work is done, ready, safe to ship, merge or release, or that it looks right; when copying code between projects or library versions, running build or shell commands, killing processes, taking screenshots or trusting a self-reported metric. Lists the blind spots AI coding agents repeatedly fall into and the concrete check that exposes each one.
 ---
 
 # Blind spots
@@ -62,7 +62,11 @@ that has actually happened, and the check that would have caught it. When a row 
 - `references/windows-shell.md`: PowerShell, Git Bash, Python and Node on Windows.
 - `references/java-spring.md`: Maven, Spring Boot, MVC testing, Jackson.
 - `references/server-templates-htmx.md`: Thymeleaf-style templates and HTMX.
-- `references/web-frontend.md`: CSS, browsers, headless capture, clipboard, generated art.
+- `references/web-frontend.md`: CSS, browsers, headless capture, installable apps
+  (service workers, IndexedDB), bundles, generated art.
+- `references/node-typescript.md`: Node, TypeScript, npm workspaces, Vite and Vitest.
+- `references/docker-compose.md`: Compose interpolation and secrets, `exec`, PID 1, images
+  that run as root.
 - `references/documents-and-pdf.md`: reports rendered to screen and PDF, fonts, PDF/UA.
 - `references/desktop-apps.md`: a native window around a local web app, installers,
   trimmed runtimes, window captures, release screenshots.

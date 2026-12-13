@@ -6,7 +6,58 @@ The format follows [Keep a Changelog](https://keepachangelog.com) and the projec
 
 ## [Unreleased]
 
-## [0.10.1] - 2026-11-28
+## [0.10.2] - 2026-12-13
+
+Sixth round of field lessons (D-012), from two more source projects: a Node and
+PostgreSQL service behind a reverse proxy, and an installable web app. About 95 rules,
+each generalized and with its check.
+
+### Changed
+
+- **`blind-spots` also activates on test and container configuration** (package.json,
+  tsconfig, Vite or Vitest config, Docker Compose). Before, reviewing a `package.json` or
+  a Compose file in Spanish didn't load it (0 of 2 each), so the new references would
+  never have been read; now 5 of 5 each, and the skill reads `node-typescript.md` or
+  `docker-compose.md`. The other activation cases hold, and it stays quiet on unrelated
+  questions. About 25 tokens more in the listing.
+
+### Added
+
+- `blind-spots/references/node-typescript.md`: workspace `exports`, shared chunks and
+  narrow entries, `file:` URLs, env loading that expands `$`, `NODE_ENV=test` inside a
+  build, Vite's merged inputs and dependency cache in tests, Vitest reporters and
+  coverage that can't see untested files, the lowercase drive letter, Node's request
+  timeouts, Web Crypto's `this`, cross-OS socket timing, server-side React attributes and
+  titles, module-level state that outlives an action.
+- `blind-spots/references/docker-compose.md`: whole-file interpolation, `config` printing
+  secrets, version-dependent flags, `exec` swallowing a loop's input, orphan processes
+  restarting a PID-1 database (`init: true`), images that run as root.
+- `security-first/references/web-server.md`: what the framework answers before routing
+  (and how a length error can enumerate routes), error handlers that must not throw, a
+  reverse proxy's own error pages and redirects, Vite's default CORS, a CSP violation from
+  a library's feature probe, sessions shared across tabs, log allowlists that let data
+  through.
+- `postgresql.md`: triggers that forbid (row level vs statement, `ENABLE ALWAYS`, the
+  replica-role grant), row-level security through `RETURNING` and `WHERE`, `CHECK` on the
+  proposed row of `ON CONFLICT`, conflict arbiters, time zones in interval math, a job
+  that didn't take its lock, forced race tests, `pg_stat_activity` snapshots and workers,
+  `DateStyle`, `CHECK`s that don't survive a dump, edited migrations.
+- `windows-shell`: the `PATH` entry that cuts Git Bash's `PATH` for Windows programs,
+  WSL's `bash` found first, Git's `bash.exe` launcher reordering `PATH`, accents in
+  command-line arguments, `Select-Object -First` skipping `finally`, pasted lines that run
+  after a failure, BOM in commit messages, CRLF after a checkout, worktree removal in both
+  directions.
+- `test-traps`: errors that pass for the wrong reason, asserting the call not the side
+  effect, plants that didn't apply or aren't valid where they land, look-alike matches,
+  abbreviations that double a period, text-only walks, hash-only navigation, simulated
+  Enter, date inputs' Tab stops, new and ignored files that checks don't see, backslashes
+  lost on the way, fewer workers instead of longer timeouts.
+- `web-frontend`: specificity between sheets, `margin: auto` against `stretch`, timeline
+  animations out of scope, headless tabs, clips, downloads, IPv6 `localhost`, IndexedDB
+  created by opening it, service workers and notifications in headless Chrome, bundles.
+- `supply-chain`: `npx` downloading a same-named package; an editor extension writing
+  into the repository. `documents-and-pdf`: a headless browser doesn't draw a PDF.
+
 
 Every finished step leaves a commit, and every reply says what it did in git (D-017,
 update).

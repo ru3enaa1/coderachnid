@@ -84,6 +84,9 @@ wish.**
 ## References
 
 - `references/local-web-app.md`: hardening a web server that runs on the user's own machine.
+- `references/web-server.md`: what the framework, the reverse proxy and the dev server
+  answer outside your code; sessions across tabs; log allowlists.
 - `references/llm-integration.md`: calling an AI model without leaking data or trusting its output.
-- `references/supply-chain.md`: vulnerability scans, static-analysis exclusions, SBOM and checksums.
+- `references/supply-chain.md`: vulnerability scans, static-analysis exclusions, SBOM and
+  checksums, and tools on the developer's machine (`npx`, editor extensions).
 - `references/customer-imports.md`: reading a customer's export without keeping it.

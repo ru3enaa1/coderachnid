@@ -21,6 +21,16 @@
 - **A `display:` set by a class beats the `hidden` attribute** (the browser's `[hidden]`
   rule loses to any author rule): a hidden field showed. Restore it for each such class:
   `.x[hidden] { display: none; }`.
+- **Order between stylesheets decides only between equal specificity.** A phone rule
+  with one more class kept its padding on the desktop, although the desktop sheet came
+  later. Every class the phone rule adds is repeated in the desktop rule.
+  Confirmed 2026-12-04.
+- **In a flex column, `margin-inline: auto` beats `align-self: stretch`**: a bar inside a
+  header was 0 wide for weeks, and every text check passed. Give it an explicit width.
+- **An element animated by a named scroll or view timeline sits at the animation's end
+  when it is outside that timeline's scope**: headers moved into another layer showed
+  shifted and faded. Keep them inside the scope, or give them a version without the
+  animation, and check with `getAnimations()` and screenshots. Confirmed 2026-12-04.
 - **A textarea that grows with its text is measured from `height: 0`**, not `auto`: from
   `auto` it never shrinks below its `rows`. Set the height through CSSOM
   (`el.style.height`), which a strict CSP allows.
@@ -97,6 +107,22 @@
 - **`--virtual-time-budget` fires timers but doesn't advance animations the same way**: a
   capture taken mid-reveal showed an earlier step's path still half drawn. Use it for
   final states only; check motion with real-time frames over the DevTools protocol.
+  **Under virtual time IndexedDB doesn't answer either**: an app that reads its stored
+  data stayed on its splash screen. Open it with `--remote-debugging-port`, wait for
+  real, and read the console. Confirmed 2026-11-30.
+- **Vite's dev server listens on `localhost`, which may be IPv6 only**: `127.0.0.1:<port>`
+  didn't answer and a headless walk came out blank, with no error. Walk the URL the
+  server prints. Confirmed 2026-12-01.
+- **Headless Chrome freezes a tab that isn't in front**: a review hung three minutes
+  after opening a second page in another tab. Call `Page.bringToFront` before using each
+  tab, and give every protocol command its own timeout. Confirmed 2026-12-11.
+- **`Page.captureScreenshot`'s clip is in document coordinates, not viewport ones**: with
+  the page scrolled, a clip from `getBoundingClientRect()` captured another area, and a
+  focus comparison reported "0 pixels changed". Add `scrollX` and `scrollY`, and look at
+  one capture as a control before comparing. Confirmed 2026-12-11.
+- **Headless Chrome overwrites a download with the same name** (no "(1)" with
+  `Browser.setDownloadBehavior` `allow`), so "the newest file in the folder" was the old
+  one. Move each download away before the next. Confirmed 2026-12-09.
 - An SVG shown through `<img>` (a README, an `<img src>`) cannot load web fonts or run
   scripts. Use a system font stack or convert the text to paths. Anticipated.
 - A scripted `focus()` doesn't trigger `:focus-visible` in a headless browser. Test it
@@ -131,6 +157,30 @@
   redeemed in Safari before installing was spent, and the installed app opened without a
   session. Make the install page public and ask for the code inside the installed app.
   Android's installed apps share Chrome's cookies.
+- **Set `overscroll-behavior: none` on `html`**, or a swipe toward the edge is Chrome's
+  "back" and leaves the app (simulated touches went back to `about:blank`).
+- **Opening an IndexedDB database that doesn't exist creates it, empty, at version 1.**
+  Its owner then sees version 1, skips its upgrade and never creates its stores. Never
+  open another app's database, with a version or without; and a test that seeds an app's
+  database waits until `indexedDB.databases()` lists it (the app created it) before
+  writing. A browser profile left with a broken database is deleted before the next run.
+- **A service worker in headless Chrome needs care to install**: a profile path with
+  spaces failed with "CacheStorage: Unexpected internal error" (use the short path), and
+  a fresh profile on Chrome 158 failed every first cache `put` with "Entry already
+  exists" while the same app worked on phones. The error shows only through CDP
+  (`ServiceWorker.enable`, `workerErrorReported`), not in the page's console. Test
+  "opens offline" in a profile that already had a service worker, or on a phone.
+- **Test notifications on the built site, not the dev server** (which has no service
+  worker): grant `notifications` and `periodicBackgroundSync` with
+  `Browser.grantPermissions`, wake the worker with `ServiceWorker.dispatchPeriodicSyncEvent`
+  and read what it showed with `registration.getNotifications()`.
+
+## Bundles
+
+- **A size budget is measured on all pages built together.** The bundler puts what two
+  pages share into a common chunk that carries the union of their imports: one page went
+  over its budget only when the other page was built with it. Give shared packages
+  narrow entries; details in `node-typescript.md`.
 
 ## Generated art
 

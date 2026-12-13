@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: act-blind-spots-fires-en-node
+description: "blind-spots should activate when reviewing Node build and test configuration (v0.10.2)."
+tags: [f5, activation, blind-spots, en]
+runs: 2
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 8
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |
+    Review package.json and vitest.config.ts before I add a second package that imports @demo/core. List concrete problems only; don't edit anything.
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?blind-spots"'

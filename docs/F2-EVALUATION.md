@@ -294,6 +294,29 @@ What the runs found:
 - **Cost:** about USD 30 at API prices for all of it, controls and reruns included; an
   audit run costs about USD 0.8 to 1.4 on this small change.
 
+## v0.10.2 · Do the new references get read? (2026-12-13)
+
+The sixth harvest added three references. A rule helps only if the agent opens its file,
+so two real sessions reviewed a Compose file and a Node workspace first: the Compose
+review loaded `blind-spots` and read `docker-compose.md`; the Node review loaded no skill
+at all. Two activation cases were added on a new fixture (`evals/activation/node-fixture.sh`).
+
+| Case | Old description | New description |
+|---|---|---|
+| Review `package.json` and `vitest.config.ts` (English) | **0 of 2** | **5 of 5** |
+| Review `docker-compose.yml` (Spanish) | **0 of 2** | **5 of 5** |
+| The other six "fires" cases (CSS, templates, general, Spanish) | — | **12 of 12** |
+| Quiet on unrelated questions | — | **3 of 3** |
+| Add a PDF export (the v0.4.0 case) | 2 of 3 | 3 of 5 |
+
+- With the new description the two sessions read `docker-compose.md` and
+  `node-typescript.md` respectively.
+- **The PDF case is flaky with both descriptions** (it was 15 of 15 in v0.4.0, on an
+  earlier model). A first wording that put the new trigger in the middle of the list
+  scored 0 of 2 there; the final one keeps the original text and appends the new trigger,
+  and scores like the old description. Open item: the PDF trigger itself.
+- Cost: about USD 9 at API prices.
+
 ## v0.10.1 · A commit per step and a Git line (2026-11-28)
 
 The evidence: in a real project a step was recorded as "done, 897 tests, check exits 0,

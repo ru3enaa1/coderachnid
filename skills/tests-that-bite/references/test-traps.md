@@ -18,6 +18,21 @@ time in a project before it became a rule.
   A test that pinned today's date failed the next morning.
 - **Absence checks also scan embedded CSS and scripts.** "Doesn't contain `th:`" found
   `width:`. Match a precise pattern (` th:[a-z]+=`) or cut to the body first.
+- **`rejects.toThrow()` passes on any error.** A test that "the private key can't be
+  exported" passed because the call lost its `this`, not because the key was protected.
+  Expect the specific error, and keep a positive control where the action succeeds.
+- **Assert the call, not a side effect that comes later.** A test of "the server doesn't
+  listen" read `listening` and passed with a `listen()` that was merely not awaited yet.
+  Spy on the call itself.
+- **A race test that relies on timing passes with the protection removed.** Force the
+  interleaving: hold a lock from another connection until every contender waits, then
+  release it.
+- **Tests that read source as text don't build the app.** An unclosed `<div>` passed 549
+  tests and the app didn't open (a parse error in the bundler). Add a test that compiles
+  every source file, and still walk the real app in a browser before calling it done.
+- **A manual walk against the development database leaves rows nothing can delete** (an
+  append-only log keeps them). Walk against a throwaway database with its own server, as
+  the tests do.
 
 ## Oracles: the obvious version checks the real one
 
@@ -52,6 +67,14 @@ project already confirmed (a trimmed runtime against the full one, byte for byte
   bar.
 - Mutation tools may run the tests in the build tool's runtime, not the toolchain's.
   Check which one when results differ from a normal run.
+- **A plant that didn't apply looks exactly like a test that doesn't bite.** A `sed`
+  pattern that matched nothing left the code intact and the run green. After planting,
+  show the changed line, or count each plant's matches before running any test.
+- **A plant must still be valid where it lands.** Swapping a parameterized query for
+  `select 1/0` failed on the driver's protocol (the old parameters were still sent), not on
+  the database, so it proved nothing. Plant a defect of the same shape.
+- **A plant script runs once with no plant first and demands a pass.** When the
+  environment is broken (the test runner can't start), every plant "is caught".
 
 ## Formats and determinism
 
@@ -85,6 +108,15 @@ project already confirmed (a trimmed runtime against the full one, byte for byte
 - **Tie text that quotes a fact to the source of that fact.** A screen named a backup file
   after the schema version and went stale with the next migration. A test now compares
   the text with the highest migration in the build.
+- **A test of a forbidden text never writes that text whole**: the rule found its own
+  test. Assemble the planted text from parts.
+- **A source-scanning rule also matches look-alikes.** A ban on reading the clock with
+  `now()` caught `performance.now()`, and, case-insensitive, read a schema's `z.date()` as
+  `Date()`. Anchor the pattern to what it means, list the allowed spellings, and let a
+  test of a wait rely on the runner's own timeout instead of measuring time.
+- **A sentence that ends in an abbreviation keeps one period**: "at 3:57 p. m.." and
+  "… Inc.." came from text assembled from parts. End such sentences elsewhere, and compare
+  the whole generated sentence in a test.
 
 ## Checks over screens
 
@@ -109,6 +141,18 @@ project already confirmed (a trimmed runtime against the full one, byte for byte
 - **A tool that checks a placeholder view by its route stops checking it once that section
   is built.** When building a section, search the tools for its route and point them at a
   view that is still a placeholder.
+- **A walk that only reads text misses what has no size**: a bar of width 0 passed every
+  text check for weeks. Look at the screenshots, and measure what moves
+  (`getAnimations()`, bounding boxes).
+- **Changing only the `#` doesn't reload the page**, and a query string before the `#`
+  does. A walk that tests opening a second link in the same tab went back to the first
+  link's screen, or reloaded and tested nothing. Go through `about:blank` before each
+  link, or put a marker on `window` and check it survives.
+- **A simulated Enter (CDP `Input.dispatchKeyEvent`) doesn't submit without its text**:
+  `keyDown` needs `text: '\r'`, or the good code looks broken.
+- **A date input gives three Tab stops on one element** (day, month, year), and
+  `document.activeElement` doesn't change between them. A keyboard walk counts repeated
+  stops on the same element as one.
 
 ## Tools and fixtures
 
@@ -143,10 +187,25 @@ project already confirmed (a trimmed runtime against the full one, byte for byte
   process, seed a database or call Docker, and hooks that build a throwaway database,
   passed alone and timed out together; a timed-out hook skips its tests, and the next run
   is green. Give them named time budgets in the code (not a flag), and a test that fails
-  when a hook or a process test lacks one. Check: ten full runs in a row exit 0.
+  when a hook or a process test lacks one. Check: ten full runs in a row exit 0. A test
+  that counts the rows of every table grows with each new table: give it a budget from the
+  start. When a gate times out only under load, run the same fail-fast chain with fewer
+  workers (`--maxWorkers=4`, then 2, then 1); never raise the timeout, and never run the
+  publish step on its own.
+- **A check that walks git's file list misses a new file until `git add`**: the check
+  exited 0, and the commit that added the file turned it red. And a file a broad
+  `.gitignore` rule ignores (`*.md` outside some folders) never shows in `git status` at
+  all: check with `git check-ignore -v <file>`. Before a commit with new files, add them,
+  then run the checks.
 - **The file-writing tool may turn `\uXXXX` escapes into the characters.** A U+2028 left
   literal inside a regular expression broke compilation; U+200B and U+00AD went invisible
   in code. After writing a file with escapes, sweep it with Node for
   `[\p{Cf}\p{Zl}\p{Zp}]`, and fix them with a script whose own text has no `\u`.
+  **Backslashes are lost the same way**: `\\` in a shell heredoc arrived as `\`; `\b` in a
+  Python script passed on the command line became a backspace (`\x08`); `\n` inside a JS
+  string written from Python became a real line break; and in a JS template literal `\b`
+  is a backspace, so a `new RegExp()` built from one needs `\\b`. Build a backslash with
+  `String.fromCharCode(92)` or `chr(92)`, and sweep what was written for control
+  characters too (`grep -c $'\x08'`, `cat -A`).
 - **Scripted terminal input: an empty line is "Enter".** Use comments, never blank
   lines, as visual separators in an answers script.
