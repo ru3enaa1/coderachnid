@@ -21,7 +21,20 @@
   `docker inspect` template with `"..."` failed with *bad character '='*. Write commit
   messages to a file (`git commit -F <file>`), and ask tools for JSON
   (`{{json ...}}` piped to `ConvertFrom-Json`) instead of quoting inside a template.
-  Confirmed 2026-11-09.
+  Confirmed 2026-11-09. Write that file with the editor's file tool, not with
+  `Set-Content -Encoding utf8`: PowerShell 5.1 then writes a BOM, and git keeps it at the
+  start of the commit's subject. Confirmed 2026-12-04.
+- **`Get-Content -Raw` followed by `Set-Content -Encoding utf8` damages every accent** of a
+  UTF-8 file without a BOM, and adds a BOM. Change repository files with the editor's
+  tool or a UTF-8 script, never with those two cmdlets. Confirmed 2026-12-07.
+- **Cutting output with `Select-Object -First N` stops the producing process midway, and
+  its `finally` doesn't run.** A script that plants a defect and removes it in `finally`
+  left the defect in the source, and the next plants failed because of it. Send output to
+  a file and read it afterwards; end with `git status`. Confirmed 2026-12-02.
+- **Lines pasted into a PowerShell terminal all run, even after one fails**: with Docker
+  Desktop closed, the stack, the database and the migration all failed and the error only
+  showed at the end, as a connection refused. A guide the user pastes wraps its steps in
+  `. { … }`, checks `$LASTEXITCODE` and `throw`s after each command. Confirmed 2026-12-10.
 - **`Get-Content -Raw` reads a UTF-8 file without a BOM as ANSI.** A mutant planted by
   hand and restored with `[IO.File]::WriteAllText` left `Â«`, `â€¦` and `fallÃ³` in a
   source file, and its hash didn't come back. Read and write repository files with Node,
@@ -40,6 +53,11 @@
 - `taskkill /IM java.exe` (or `node.exe`, `msedge.exe`) kills **every** instance,
   including other projects and the user's own browser. Find the PID by port
   (`Get-NetTCPConnection -LocalPort <port>`) or by command line, then stop that PID.
+- **Stopping a background `npm run …` task leaves the `node` underneath alive**, still
+  listening on its port (the shell dies, the grandchild doesn't). After stopping, look up
+  who listens on the port and its command line (`Get-CimInstance Win32_Process`), and stop
+  that process only if it belongs to this repository. A dev server with workers (a local
+  edge runtime under its CLI) is stopped as a tree. Confirmed 2026-12-02.
 - A headless browser driven over a debugging port leaves child processes alive if you
   kill only the parent, and they lock the profile folder. Close it with the protocol's
   close command, or by PID filtered on the profile path.
@@ -106,7 +124,22 @@
   set `git config --global core.longpaths true`. Confirmed 2026-10-14 while testing a
   plugin install from GitHub.
 - A Python heredoc in Git Bash may read the text as cp1252, so a replacement with accents
-  finds nothing. Edit accented documents with a file tool.
+  finds nothing. Edit accented documents with a file tool. **Arguments with accents passed
+  to Python on the command line don't arrive equal either** (two planted defects reported
+  "not applied" with text identical to the file's), and a long heredoc with a script
+  inside failed twice ("unexpected EOF"), while `cat > file` with no heredoc waits for
+  input forever. Write the script to a UTF-8 file with the file tool and run it.
+  Confirmed 2026-11-27 and 2026-12-01.
+- **`bash` from cmd, PowerShell, `npm run` or Python's `subprocess` is WSL's**
+  (`C:\Windows\System32\bash.exe`), even when Python runs inside Git Bash and
+  `shutil.which("bash")` names Git's: Windows searches `System32` first. A script that
+  needs Git Bash takes it from `git --exec-path` (`<Git>/bin/bash.exe`), and a test
+  rejects one from `System32`. Confirmed 2026-11-26.
+- **`<Git>/bin/bash.exe` is a launcher that puts `/mingw64/bin` and `/usr/bin` first.** A
+  fake `curl` placed first on `PATH` lost to the real one, four tests passed with no call
+  recorded, and the real `curl` probably reached a real monitoring service. Put the fake
+  first inside bash (`bash -c 'PATH="<fake>:$PATH" …'`, with `cygpath -u`), and make the
+  test fail if `command -v` doesn't return the fake. Confirmed 2026-12-10.
 - Windows Python cannot see Git Bash's `/tmp`. Convert paths with `cygpath -w`.
 - Tools installed for Windows (Node, Docker) may be missing from Git Bash's `PATH` in
   agent sessions. Prepend their install folder explicitly.
@@ -114,13 +147,27 @@
   failed with `""node"" is not recognized`, and Node started from bash with `spawnSync
   docker ENOENT`: the `PATH` that cmd and node receive lacked both folders. Check: `cmd //c
   "echo %PATH%" | tr ';' '\n' | grep -i 'nodejs\|docker'`; where it lists nothing, run npm
-  and the test runner from PowerShell. Seen in an agent's Bash, 2026-11-24.
+  and the test runner from PowerShell. Seen in an agent's Bash, 2026-11-24. **The cause,
+  found later: a `PATH` entry that isn't a folder.** Git Bash passes the Windows `PATH` to
+  Windows programs only up to an entry such as `…\maven.zip\bin` (a machine variable
+  pointing inside a `.zip`) and drops the rest. A Python started from Git Bash inherits it,
+  and every planted defect "was caught" because `npm` never ran. Before npm in Git Bash:
+  `export PATH="$(echo "$PATH" | tr ':' '\n' | grep -v '\.zip/bin$' | paste -sd: -)"`; the
+  real fix (unzip, or repoint the variable) is the machine owner's. A script of planted
+  defects runs once without a plant first and demands exit 0. Confirmed 2026-11-25.
+- **Vitest and Vite fail when the drive letter is lowercase** (`c:\…`, as Git Bash and the
+  VS Code extension open folders): see `node-typescript.md`, "Vitest".
 - **`git worktree remove --force` follows a junction and deletes what is behind it.** A
   throwaway worktree whose `node_modules` was a junction to the clone's took the clone's
   `node_modules` and 57 tracked files with it (npm workspaces link packages back into the
   source folders). A worktree runs its own install and never gets a link into the clone.
   Check: the clone's `git status --short` is the same before and after removing it.
-  Confirmed 2026-11-25, during an audit's probes.
+  Confirmed 2026-11-25, during an audit's probes; again 2026-11-27 in another project,
+  where an untracked backups folder was lost for good. If a link is already there, remove
+  it first (`cmd //c rmdir <link>`). **The opposite also happens:** a worktree's own deep
+  `node_modules` fails to delete ("Filename too long"). Remove it with `Remove-Item
+  -LiteralPath "\\?\<path>" -Recurse -Force` after checking it holds no links, then `git
+  worktree prune`. Confirmed 2026-11-30.
 - A tool shipped inside an editor extension lives in a versioned folder
   (`.../extension-2.1.296/...`) that disappears on the next auto-update. Find it with a
   glob each time, and make "tool not found" fail loudly: a check piped into `grep` that
@@ -133,6 +180,12 @@
   `.gitattributes` and verify on a fresh clone.
 - **`grep -c $'\r'` counted every line as CRLF** in an agent's Bash, on files with no CR
   at all. Count carriage returns with `tr -cd '\r' < file | wc -c` (0 on LF).
+- **With `core.autocrlf=true`, switching branches rewrites files as CRLF.** A test that
+  read source as text and looked for `'\n}\n'` passed on one branch and failed on an
+  identical tree after a checkout; a planted defect containing `\n` matched files the
+  agent wrote (LF) and missed files git checked out (CRLF). Tests that read source
+  normalize line endings first, run again after switching branches, and a plant script
+  counts each plant's matches before running anything. Confirmed 2026-12-02 and 2026-12-04.
 - **A folder-wide `text eol=lf` rule corrupts binaries placed there later** (a PDF golden
   in the goldens folder). Add a `binary` exception for them *after* the folder rule.
 

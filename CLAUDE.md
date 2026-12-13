@@ -196,6 +196,15 @@ projects and generalized.
   piped-guard trap in `test-traps`.
 - **2026-11-28 · v0.10.1 published.** Clean install verified (both plugins at 0.10.1, 15
   skills, fixed cost unchanged); tag `v0.10.1` on `2801a04`.
+- **2026-12-13 · v0.10.2 prepared, not committed** (branch
+  `feat/v0.10.2-field-lessons-6`). Sixth round of field lessons (D-012) from two more
+  source projects: about 95 rules. New references `node-typescript` and `docker-compose`
+  (`blind-spots`) and `web-server` (`security-first`), which close F5's Node/TypeScript
+  item; additions to `postgresql`, `windows-shell`, `test-traps`, `web-frontend`,
+  `supply-chain` and `documents-and-pdf`. `blind-spots`' description now names test and
+  container configuration: Node and Compose reviews went from 0/2 to 5/5 and read the new
+  references; the PDF case is flaky with the old and the new description alike (2/3 and
+  3/5), an open item.
 
 ## 3. Structure
 

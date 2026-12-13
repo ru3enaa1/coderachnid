@@ -44,3 +44,16 @@ built. Each rule below cost a rebuild or a false alarm in a real release.
   with the known value, and add a control run that must fail (a file that is not the
   installer).
 - How to choose and pin versions: `../../precise-code/SKILL.md` (Dependencies).
+
+## Tools on the developer's machine
+
+- **`npx <tool>` downloads and runs a package of that name when the tool isn't
+  installed**: `npx tsc` fetched `tsc@2.0.4`, which is not TypeScript, and ran it. Call
+  installed tools with `npm exec --no -- <tool>`, which fails instead of downloading.
+  Confirmed 2026-11-25.
+- **An editor extension can write into the open repository.** A cloud-migration extension
+  created `.github/modernize/.runtime/agent-hooks/` with agent hooks and telemetry
+  scripts, hidden from `git status` by its own `.gitignore` of `*`; guards that walk the
+  disk caught it, and deleting the folder only brought it back a minute later. Disable the
+  extension for that workspace, then delete the folder, and never loosen a guard to let it
+  pass. Confirmed 2026-12-08.

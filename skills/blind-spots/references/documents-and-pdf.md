@@ -58,6 +58,9 @@ these traps pass every test and only show when someone looks at the page.
 - **For the HTML version, take one tall headless screenshot and cut it per page.** A
   caption pushed under headings by `display: block`, whitespace between `inline-block`
   items breaking a row, and long citations stretching a narrow table only show there.
+- **A headless browser doesn't draw a PDF**: Firefox's headless screenshot hung over two
+  minutes, and Chrome's gave the viewer's empty dark page. Rasterize with the PDF library
+  as above, or review the PDF in a real browser window, by hand. Confirmed 2026-12-07.
 - **Keep the rendered document itself as the golden**, next to the data golden, so a
   change can be read as a diff and also opened in a browser.
 - **A golden that depends on a content hash changes with any content edit.** Regenerate

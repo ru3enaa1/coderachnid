@@ -84,10 +84,11 @@ each cites its source and is marked as anticipated until a project confirms it.
 | `product-brief` | Only when you run `/coderachnid:product-brief` (no cost in other sessions) | A structured PRD (what is being built, for whom and where, the problem, core features and how each works, stories with acceptance criteria, data and threats, frozen MVP scope) and a design brief with a mockup prompt for your design tool |
 
 Stack-specific knowledge lives in each skill's `references/` and is loaded only when the
-task needs it: Windows shells, Java/Spring, server-side templates and HTMX, web
-frontend and generated art, documents rendered to screen and PDF, SQLite, MySQL and
-PostgreSQL, apps
-served on the user's own machine, desktop apps (a native window, the installer, the
+task needs it: Windows shells, Java/Spring, Node and TypeScript (Vite, Vitest), Docker
+Compose, server-side templates and HTMX, web frontend, installable web apps and generated
+art, documents rendered to screen and PDF, SQLite, MySQL and PostgreSQL, what a web
+server and its proxy answer outside your code, apps served on the user's own machine,
+desktop apps (a native window, the installer, the
 release), vulnerability scans and release artifacts, importing a customer's file, AI
 model integration, data files written by people (YAML, JSON), reproducible outputs, the
 ways a test passes without proving anything, engineering craft with its sources, demand
