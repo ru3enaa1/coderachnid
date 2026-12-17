@@ -58,6 +58,7 @@ each generalized and with its check.
 - `supply-chain`: `npx` downloading a same-named package; an editor extension writing
   into the repository. `documents-and-pdf`: a headless browser doesn't draw a PDF.
 
+## [0.10.1] - 2026-11-28
 
 Every finished step leaves a commit, and every reply says what it did in git (D-017,
 update).

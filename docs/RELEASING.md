@@ -55,6 +55,17 @@ git tag -a vX.Y.Z -m "coderachnid vX.Y.Z"
 git push origin vX.Y.Z
 ```
 
+## 6. GitHub release
+
+On the tag, a release titled `coderachnid vX.Y.Z`, not marked as pre-release, whose notes
+are the version's `CHANGELOG.md` section plus the install and update commands. Before
+pasting, check the notes for private terms with a tool that can't fail silently (Git for
+Windows' `grep -i` aborted on every term and the check read "0 found"; a Node check with
+a planted term as positive control worked). With no `gh` on the machine, the release is
+made in the browser from `releases/new?tag=vX.Y.Z`. Read the version's section in the
+CHANGELOG first: v0.10.2's edit had dropped the next heading, and the extracted notes
+ran on into the previous version.
+
 ## v0.10.2 record (2026-12-13)
 
 - Guards, each run on its own: skills 0 (15 skills), private terms with `--history` 0,
@@ -67,6 +78,9 @@ git push origin vX.Y.Z
   about 1,697 tokens estimated (1,671 before): the 26 added are `blind-spots`' wider
   description.
 - Tag `v0.10.2` on `2030b11`.
+- GitHub release `coderachnid v0.10.2` published on 2026-12-17, marked latest, the first
+  release page of the repository (earlier versions have tags only). Preparing it showed
+  that the CHANGELOG had lost the `[0.10.1]` heading in v0.10.2; restored afterwards.
 
 ## v0.10.1 record (2026-11-28)
 
